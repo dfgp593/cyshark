@@ -20,7 +20,7 @@ def tcp_ack_ratio_calc(traffic_metrics):
             ack_counter += 1
     if syn_counter == 0:    # Conflict with division by zero
         return 0.0
-    return ack_counter/syn_counter
+    return ack_counter / syn_counter
 
 def tcp_interarrival_time_avg_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_interarrival_time_avg"]

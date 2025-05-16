@@ -3,12 +3,14 @@ from threading import Lock
 from time import sleep
 from extract import *
 from calculate import *
+from file_tools import init_csv_file, append_window_results_csv
 from config import CONFIG
 
 # Load constants from JSON config
 SNIFF_NETWORK_INTERFACE = CONFIG["SNIFF_NETWORK_INTERFACE"]
 SNIFF_WINDOW_SECONDS = CONFIG["SNIFF_WINDOW_SECONDS"]
 EXTRACTED_FEATURES = CONFIG["EXTRACTED_FEATURES"]
+CSV_RESULTS_FILENAME = CONFIG["CSV_RESULTS_FILENAME"]
 
 # Global variables
 traffic_metrics_lock = Lock()
@@ -16,7 +18,7 @@ traffic_metrics = {key: [] for key, status in EXTRACTED_FEATURES.items() if stat
 features_extract_func = [locals()[name + "_extract"] for name, status in EXTRACTED_FEATURES.items() if status == "enabled"]
 features_calc_func = [locals()[name + "_calc"] for name, status in EXTRACTED_FEATURES.items() if status == "enabled"]
 
-# Prevalidation of variables
+# Prevalidation of variables and initialization of other functions
 if len(traffic_metrics) == 0:
     raise Exception("You have to enable at least one feature to be captured")
 
@@ -46,8 +48,16 @@ def process_metrics_window():
         results_current_w.append(calc_func(current_metrics))
     print("Results of the window:", results_current_w)
 
+    # Appending current window results to .csv
+    append_window_results_csv(CSV_RESULTS_FILENAME, results_current_w)
+
 # Main function
 if __name__ == "__main__":
+    try:
+        init_csv_file(CSV_RESULTS_FILENAME, EXTRACTED_FEATURES)
+    except Exception as e:
+        print("Error while initializing .csv file: " + e)
+
     sniffer = capture_traffic(SNIFF_NETWORK_INTERFACE)
     try:
         while True:
@@ -57,4 +67,5 @@ if __name__ == "__main__":
         print("\n[*] Stopping the capture of packets...")
         sniffer.stop()
     finally:
-        sniffer.stop()
+        if sniffer.running:
+            sniffer.stop()
