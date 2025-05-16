@@ -1,0 +1,9 @@
+{
+  "SNIFF_NETWORK_INTERFACE": "wlp2s0",
+  "SNIFF_WINDOW_SECONDS": 5,
+  "EXTRACTED_FEATURES": {
+    "tcp_syn_count": "enabled",
+    "tcp_ack_ratio": "enabled",
+    "tcp_interarrival_time_avg": "enabled"
+  }
+}
