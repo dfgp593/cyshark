@@ -1,0 +1,36 @@
+def tcp_syn_count_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["tcp_syn_count"]
+    counter = 0
+    for item in captured_metrics:
+        if item:
+            counter += 1
+    return float(counter)
+
+def tcp_ack_ratio_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["tcp_ack_ratio"]
+    syn_counter = 0
+    ack_counter = 0
+    for item in captured_metrics:
+        if item == 0:
+            syn_counter += 1
+            ack_counter += 1
+        elif item == 1:
+            syn_counter += 1
+        elif item == 2:
+            ack_counter += 1
+    if syn_counter == 0:    # Conflict with division by zero
+        return 0.0
+    return ack_counter/syn_counter
+
+def tcp_interarrival_time_avg_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["tcp_interarrival_time_avg"]
+    if len(captured_metrics) < 2:
+        return 0.0  # Not enough packets to compute inter-arrival time
+    
+    inter_arrival_times = []
+    for i in range(1, len(captured_metrics)):
+        delta = captured_metrics[i] - captured_metrics[i - 1]
+        inter_arrival_times.append(delta)
+
+    avg = sum(inter_arrival_times) / len(inter_arrival_times)
+    return avg
