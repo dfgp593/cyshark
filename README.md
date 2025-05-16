@@ -1,2 +1,25 @@
-# cyshark
-Cyshark is a tool that sniffs traffic (just like wireshark) and identifies malicious patterns based on predefined rules
+# Cyshark
+
+Cyshark is a tool that sniffs network traffic (similar to Wireshark) and identifies malicious patterns based on extracted features and rules.
+
+## Configuration File
+
+Edit the configuration file to modify the behavior of the tool.
+
+1. `SNIFF_NETWORK_INTERFACE`: The OS-recognized network interface on the system where the tool is running and from which traffic will be captured.
+2. `SNIFF_WINDOW_SECONDS`: The time window (in seconds) during which traffic is captured and predefined features are calculated.
+3. `CSV_RESULTS_FILENAME`: The name of the `.csv` file where the results will be stored. This file serves as persistent storage for the extracted features and their assigned tags.
+4. `EXTRACTED_FEATURES`: A list of feature names to be calculated for the captured traffic. Each feature is assigned either `enabled` or `disabled`, indicating whether it should be calculated during tool execution.
+
+## Extracted Features
+
+These features are predefined metrics that help the tool determine whether network traffic is malicious. They are defined by the administrator and have corresponding implementations in the code for extraction and calculation.
+
+1. `tcp_syn_count`: The number of packets with the `TCP SYN` flag set.  
+   **Applicable only to TCP-layer packets.**
+
+2. `tcp_ack_ratio`: The ratio of packets with the `TCP ACK` flag set to those with the `TCP SYN` flag set.  
+   **Applicable only to TCP-layer packets.**
+
+3. `tcp_interarrival_time_avg`: The average time between the arrivals of different TCP packets within a captured window.  
+   **Applicable only to TCP-layer packets.**
