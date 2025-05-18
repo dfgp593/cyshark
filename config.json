@@ -5,6 +5,8 @@
   "EXTRACTED_FEATURES": {
     "tcp_syn_count": "enabled",
     "tcp_ack_ratio": "enabled",
-    "tcp_interarrival_time_avg": "enabled"
+    "tcp_interarrival_time_avg": "enabled",
+    "ip_packet_rate": "enabled",
+    "ip_connection_count": "disabled"
   }
 }

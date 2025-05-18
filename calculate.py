@@ -1,3 +1,7 @@
+from collections import defaultdict
+from json import dumps
+from config import CONFIG
+
 def tcp_syn_count_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_syn_count"]
     counter = 0
@@ -34,3 +38,16 @@ def tcp_interarrival_time_avg_calc(traffic_metrics):
 
     avg = sum(inter_arrival_times) / len(inter_arrival_times)
     return avg
+
+def ip_packet_rate_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["ip_packet_rate"]
+    window_duration = CONFIG["SNIFF_WINDOW_SECONDS"]
+
+    # Counting IP ocurrences during the window
+    ip_counts = defaultdict(int)
+    for ip in captured_metrics:
+        ip_counts[ip] += 1
+    
+    # Calculate IP rate and transform to string
+    rates = {ip: count/window_duration for ip, count in ip_counts.items()}
+    return dumps(rates)

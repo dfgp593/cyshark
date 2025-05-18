@@ -1,4 +1,4 @@
-from scapy.all import TCP
+from scapy.all import TCP, IP
 
 def tcp_syn_count_extract(packet, traffic_metrics):
     if packet.haslayer(TCP):
@@ -21,3 +21,7 @@ def tcp_ack_ratio_extract(packet, traffic_metrics):
 def tcp_interarrival_time_avg_extract(packet, traffic_metrics):
     if packet.haslayer(TCP):
         traffic_metrics["tcp_interarrival_time_avg"].append(packet.time)
+
+def ip_packet_rate_extract(packet, traffic_metrics):
+    if packet.haslayer(IP):
+        traffic_metrics["ip_packet_rate"].append(packet[IP].src)
