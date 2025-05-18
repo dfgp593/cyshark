@@ -5,6 +5,7 @@ from extract import *
 from calculate import *
 from file_tools import init_csv_file, append_window_results_csv
 from config import CONFIG
+from tagging import TrafficTagger
 
 # Load constants from JSON config
 SNIFF_NETWORK_INTERFACE = CONFIG["SNIFF_NETWORK_INTERFACE"]
@@ -13,6 +14,7 @@ EXTRACTED_FEATURES = CONFIG["EXTRACTED_FEATURES"]
 CSV_RESULTS_FILENAME = CONFIG["CSV_RESULTS_FILENAME"]
 
 # Global variables
+tagger = TrafficTagger(CONFIG)
 traffic_metrics_lock = Lock()
 traffic_metrics = {key: [] for key, status in EXTRACTED_FEATURES.items() if status == "enabled"}
 features_extract_func = [locals()[name + "_extract"] for name, status in EXTRACTED_FEATURES.items() if status == "enabled"]
@@ -46,10 +48,20 @@ def process_metrics_window():
     results_current_w = []
     for calc_func in features_calc_func:
         results_current_w.append(calc_func(current_metrics))
-    print("Results of the window:", results_current_w)
+
+    # Convert results to dict
+    results_current_w_dict = dict(zip(
+        [name for name, status in CONFIG["EXTRACTED_FEATURES"].items() if status == "enabled"],
+        results_current_w
+    ))
+
+    # Apply tagging
+    is_malicious = tagger.is_malicious(results_current_w_dict)
+    results_current_w.append(int(is_malicious))  # Tag is saved as 0 or 1
 
     # Appending current window results to .csv
     append_window_results_csv(CSV_RESULTS_FILENAME, results_current_w)
+    print("Results of the window:", results_current_w)
 
 # Main function
 if __name__ == "__main__":

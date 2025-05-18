@@ -8,5 +8,10 @@
     "tcp_interarrival_time_avg": "enabled",
     "ip_packet_rate": "enabled",
     "ip_connection_count": "enabled"
+  },
+  "MALICIOUS_THRESHOLDS": {
+    "tcp_syn_count": 4,
+    "tcp_ack_ratio": 20,
+    "activation": "any"
   }
 }
