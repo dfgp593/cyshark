@@ -50,4 +50,13 @@ def ip_packet_rate_calc(traffic_metrics):
     
     # Calculate IP rate and transform to string
     rates = {ip: count/window_duration for ip, count in ip_counts.items()}
-    return dumps(rates)
+    return dumps(rates, separators=("-", ":"))
+
+def ip_connection_count_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["ip_connection_count"]
+    
+    # Count connections by IP
+    ip_connections = defaultdict(int)
+    for ip in captured_metrics:
+        ip_connections[ip] += 1
+    return dumps(ip_connections, separators=("-", ":"))

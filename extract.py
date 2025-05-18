@@ -1,9 +1,8 @@
 from scapy.all import TCP, IP
 
 def tcp_syn_count_extract(packet, traffic_metrics):
-    if packet.haslayer(TCP):
-        if packet[TCP].flags & 0x02 != 0:  # Check if the SYN flag is set (value 0x02)
-            traffic_metrics["tcp_syn_count"].append(True)
+    if packet.haslayer(TCP) and packet[TCP].flags & 0x02:  # Check if the SYN flag is set (value 0x02)
+        traffic_metrics["tcp_syn_count"].append(True)
 
 def tcp_ack_ratio_extract(packet, traffic_metrics):
     if packet.haslayer(TCP):
@@ -25,3 +24,8 @@ def tcp_interarrival_time_avg_extract(packet, traffic_metrics):
 def ip_packet_rate_extract(packet, traffic_metrics):
     if packet.haslayer(IP):
         traffic_metrics["ip_packet_rate"].append(packet[IP].src)
+
+def ip_connection_count_extract(packet, traffic_metrics):
+    if packet.haslayer(TCP) and packet[TCP].flags & 0x02:  # Check packets initiating a TCP connection
+        if packet.haslayer(IP):
+            traffic_metrics["ip_connection_count"].append(packet[IP].src)

@@ -7,6 +7,6 @@
     "tcp_ack_ratio": "enabled",
     "tcp_interarrival_time_avg": "enabled",
     "ip_packet_rate": "enabled",
-    "ip_connection_count": "disabled"
+    "ip_connection_count": "enabled"
   }
 }
