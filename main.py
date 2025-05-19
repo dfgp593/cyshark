@@ -1,8 +1,8 @@
 from scapy.all import AsyncSniffer
 from threading import Lock
 from time import sleep
-from extract import *
-from calculate import *
+from extract import EXTRACT_FUNCTIONS
+from calculate import CALCULATION_FUNCTIONS
 from file_tools import init_csv_file, append_window_results_csv
 from config import CONFIG
 from tagging import TrafficTagger
@@ -17,8 +17,16 @@ CSV_RESULTS_FILENAME = CONFIG["CSV_RESULTS_FILENAME"]
 tagger = TrafficTagger(CONFIG)
 traffic_metrics_lock = Lock()
 traffic_metrics = {key: [] for key, status in EXTRACTED_FEATURES.items() if status == "enabled"}
-features_extract_func = [locals()[name + "_extract"] for name, status in EXTRACTED_FEATURES.items() if status == "enabled"]
-features_calc_func = [locals()[name + "_calc"] for name, status in EXTRACTED_FEATURES.items() if status == "enabled"]
+features_extract_func = [
+    EXTRACT_FUNCTIONS[name] 
+    for name, status in EXTRACTED_FEATURES.items() 
+    if status == "enabled"
+]
+features_calc_func = [
+    CALCULATION_FUNCTIONS[name] 
+    for name, status in EXTRACTED_FEATURES.items() 
+    if status == "enabled"
+]
 
 # Prevalidation of variables and initialization of other functions
 if len(traffic_metrics) == 0:

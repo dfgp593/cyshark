@@ -60,3 +60,11 @@ def ip_connection_count_calc(traffic_metrics):
     for ip in captured_metrics:
         ip_connections[ip] += 1
     return dumps(ip_connections, separators=("-", ":"))
+
+CALCULATION_FUNCTIONS = {
+    "tcp_syn_count": tcp_syn_count_calc,
+    "tcp_ack_ratio": tcp_ack_ratio_calc,
+    "tcp_interarrival_time_avg": tcp_interarrival_time_avg_calc,
+    "ip_packet_rate": ip_packet_rate_calc,
+    "ip_connection_count": ip_connection_count_calc
+}
