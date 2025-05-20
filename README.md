@@ -23,3 +23,9 @@ These features are predefined metrics that help the tool determine whether netwo
 
 3. `tcp_interarrival_time_avg`: The average time between the arrivals of different TCP packets within a captured window.  
    **Applicable only to TCP-layer packets.**
+
+4. `src_ip_packet_rate`: The average packet rate [packets per second] from the same IP address. First, a list is generated with the number of packets sent by each IP. Then, using the `SNIFF_WINDOW_SECONDS` parameter, the packet rate is calculated for each IP. Finally, the average of these rates is computed and used as the final metric.
+   **Applicable only to IP-layer packets.**
+
+5. `src_ip_connection_count`: The average number of connection initiation packets (with the `TCP SYN` flag set) seen from the same IP address. First, a list is created with the count of `TCP SYN` packets for each IP. Then, the average of these counts is calculated and used as the final metric.
+   **Applicable only to IP-layer packets.**

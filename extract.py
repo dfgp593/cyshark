@@ -21,19 +21,19 @@ def tcp_interarrival_time_avg_extract(packet, traffic_metrics):
     if packet.haslayer(TCP):
         traffic_metrics["tcp_interarrival_time_avg"].append(packet.time)
 
-def ip_packet_rate_extract(packet, traffic_metrics):
+def src_ip_packet_rate_extract(packet, traffic_metrics):
     if packet.haslayer(IP):
-        traffic_metrics["ip_packet_rate"].append(packet[IP].src)
+        traffic_metrics["src_ip_packet_rate"].append(packet[IP].src)
 
-def ip_connection_count_extract(packet, traffic_metrics):
+def src_ip_connection_count_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) and packet[TCP].flags & 0x02:  # Check packets initiating a TCP connection
         if packet.haslayer(IP):
-            traffic_metrics["ip_connection_count"].append(packet[IP].src)
+            traffic_metrics["src_ip_connection_count"].append(packet[IP].src)
 
 EXTRACT_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_extract,
     "tcp_ack_ratio": tcp_ack_ratio_extract,
     "tcp_interarrival_time_avg": tcp_interarrival_time_avg_extract,
-    "ip_packet_rate": ip_packet_rate_extract,
-    "ip_connection_count": ip_connection_count_extract
+    "src_ip_packet_rate": src_ip_packet_rate_extract,
+    "src_ip_connection_count": src_ip_connection_count_extract
 }

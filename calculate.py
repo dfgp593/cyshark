@@ -39,8 +39,8 @@ def tcp_interarrival_time_avg_calc(traffic_metrics):
     avg = sum(inter_arrival_times) / len(inter_arrival_times)
     return avg
 
-def ip_packet_rate_calc(traffic_metrics):
-    captured_metrics = traffic_metrics["ip_packet_rate"]
+def src_ip_packet_rate_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["src_ip_packet_rate"]
     window_duration = CONFIG["SNIFF_WINDOW_SECONDS"]
 
     # Counting IP ocurrences during the window
@@ -48,23 +48,30 @@ def ip_packet_rate_calc(traffic_metrics):
     for ip in captured_metrics:
         ip_counts[ip] += 1
     
-    # Calculate IP rate and transform to string
-    rates = {ip: count/window_duration for ip, count in ip_counts.items()}
-    return dumps(rates, separators=("-", ":"))
+    # Calculate IP rate and store into an array
+    rates = [count/window_duration for ip, count in ip_counts.items()]
+    avg_rate = sum(rates) / len(rates)
+    return avg_rate
 
-def ip_connection_count_calc(traffic_metrics):
-    captured_metrics = traffic_metrics["ip_connection_count"]
+def src_ip_connection_count_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["src_ip_connection_count"]
     
     # Count connections by IP
     ip_connections = defaultdict(int)
     for ip in captured_metrics:
         ip_connections[ip] += 1
-    return dumps(ip_connections, separators=("-", ":"))
+    
+    if not ip_connections:  # Handle empty case
+        return 0.0
+    
+    connection_counts = list(ip_connections.values())
+    avg_rate = sum(connection_counts) / len(connection_counts)
+    return avg_rate
 
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
     "tcp_ack_ratio": tcp_ack_ratio_calc,
     "tcp_interarrival_time_avg": tcp_interarrival_time_avg_calc,
-    "ip_packet_rate": ip_packet_rate_calc,
-    "ip_connection_count": ip_connection_count_calc
+    "src_ip_packet_rate": src_ip_packet_rate_calc,
+    "src_ip_connection_count": src_ip_connection_count_calc
 }
