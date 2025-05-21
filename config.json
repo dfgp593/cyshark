@@ -9,7 +9,8 @@
     "src_ip_packet_rate": "enabled",
     "src_ip_connection_count": "enabled",
     "unique_dst_ports_max": "enabled",
-    "unique_dst_ips_max": "enabled"
+    "unique_dst_ips_max": "enabled",
+    "port_data_volume_max": "enabled"
   },
   "MALICIOUS_THRESHOLDS": {
     "tcp_syn_count": 1000,
@@ -19,6 +20,7 @@
     "src_ip_connection_count": 5,
     "unique_dst_ports_max": 100,
     "unique_dst_ips_max": 50,
+    "port_data_volume_max": 5000000,
     "activation": "any"
   }
 }

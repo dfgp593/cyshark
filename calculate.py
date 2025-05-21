@@ -99,6 +99,19 @@ def unique_dst_ips_max_calc(traffic_metrics):
     max_dst_ip = max(len(v) for v in dst_ip_by_src.values())
     return float(max_dst_ip)
 
+def port_data_volume_max_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["port_data_volume_max"]
+
+    port_volumes = defaultdict(float)
+    for port, size in captured_metrics:
+        port_volumes[port] += size
+
+    if not port_volumes:  # Handle empty case
+        return 0.0
+    
+    max_volume = max(port_volumes.values())
+    return max_volume
+
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
     "tcp_ack_ratio": tcp_ack_ratio_calc,
@@ -106,5 +119,6 @@ CALCULATION_FUNCTIONS = {
     "src_ip_packet_rate": src_ip_packet_rate_calc,
     "src_ip_connection_count": src_ip_connection_count_calc,
     "unique_dst_ports_max": unique_dst_ports_max_calc,
-    "unique_dst_ips_max": unique_dst_ips_max_calc
+    "unique_dst_ips_max": unique_dst_ips_max_calc,
+    "port_data_volume_max": port_data_volume_max_calc
 }
