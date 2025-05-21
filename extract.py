@@ -35,11 +35,16 @@ def unique_dst_ports_max_extract(packet, traffic_metrics):
         port_num = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
         traffic_metrics["unique_dst_ports_max"].append((packet[IP].src, port_num))
 
+def unique_dst_ips_max_extract(packet, traffic_metrics):
+    if packet.haslayer(IP):
+        traffic_metrics["unique_dst_ips_max"].append((packet[IP].src, packet[IP].dst))
+
 EXTRACT_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_extract,
     "tcp_ack_ratio": tcp_ack_ratio_extract,
     "tcp_interarrival_time_avg": tcp_interarrival_time_avg_extract,
     "src_ip_packet_rate": src_ip_packet_rate_extract,
     "src_ip_connection_count": src_ip_connection_count_extract,
-    "unique_dst_ports_max": unique_dst_ports_max_extract
+    "unique_dst_ports_max": unique_dst_ports_max_extract,
+    "unique_dst_ips_max": unique_dst_ips_max_extract
 }

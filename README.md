@@ -32,3 +32,6 @@ These features are predefined metrics that help the tool determine whether netwo
 
 6. `unique_dst_ports_max`: The maximum number of unique destination ports contacted by a single source IP within the capture window. For each source IP, a set of all destination ports it attempted to connect to is recorded. Then, the largest of these counts (i.e., the source IP that contacted the most distinct destination ports) is selected as the final metric. 
    **Applicable only to IP-layer packets with transport layer (TCP or UDP) headers.**
+
+7. `unique_dst_ips_max`: The maximum number of unique destination IP addresses contacted by a single source IP within the capture window. For each source IP, a set of all destination IPs it attempted to communicate with is recorded. The largest of these counts (i.e., the source IP that contacted the most distinct destination addresses) is selected as the final metric. 
+   **Applicable only to IP-layer packets with transport layer (TCP or UDP) headers.**

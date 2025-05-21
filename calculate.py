@@ -82,8 +82,22 @@ def unique_dst_ports_max_calc(traffic_metrics):
     if not dport_by_src:  # Handle empty case
         return 0.0
     
-    max_ports = max(len(ports) for ports in dport_by_src.values())
+    max_ports = max(len(v) for v in dport_by_src.values())
     return float(max_ports)
+
+def unique_dst_ips_max_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["unique_dst_ips_max"]
+
+    # Count the number of different destination IPs
+    dst_ip_by_src = defaultdict(set)
+    for src_ip, dst_ip in captured_metrics:
+        dst_ip_by_src[src_ip].add(dst_ip)
+    
+    if not dst_ip_by_src:  # Handle empty case
+        return 0.0
+    
+    max_dst_ip = max(len(v) for v in dst_ip_by_src.values())
+    return float(max_dst_ip)
 
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
@@ -91,5 +105,6 @@ CALCULATION_FUNCTIONS = {
     "tcp_interarrival_time_avg": tcp_interarrival_time_avg_calc,
     "src_ip_packet_rate": src_ip_packet_rate_calc,
     "src_ip_connection_count": src_ip_connection_count_calc,
-    "unique_dst_ports_max": unique_dst_ports_max_calc
+    "unique_dst_ports_max": unique_dst_ports_max_calc,
+    "unique_dst_ips_max": unique_dst_ips_max_calc
 }
