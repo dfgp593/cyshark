@@ -7,11 +7,14 @@
     "tcp_ack_ratio": "enabled",
     "tcp_interarrival_time_avg": "enabled",
     "src_ip_packet_rate": "enabled",
-    "src_ip_connection_count": "enabled"
+    "src_ip_connection_count": "enabled",
+    "unique_dst_ports_max": "enabled",
+    "dst_ips_per_src_ip": "disabled"
   },
   "MALICIOUS_THRESHOLDS": {
     "tcp_syn_count": 4,
     "tcp_ack_ratio": 20,
+    "unique_dst_ports_max": 100,
     "activation": "any"
   }
 }

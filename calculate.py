@@ -48,6 +48,9 @@ def src_ip_packet_rate_calc(traffic_metrics):
     for ip in captured_metrics:
         ip_counts[ip] += 1
     
+    if not ip_counts:  # Handle empty case
+        return 0.0
+    
     # Calculate IP rate and store into an array
     rates = [count/window_duration for ip, count in ip_counts.items()]
     avg_rate = sum(rates) / len(rates)
@@ -68,10 +71,25 @@ def src_ip_connection_count_calc(traffic_metrics):
     avg_rate = sum(connection_counts) / len(connection_counts)
     return avg_rate
 
+def unique_dst_ports_max_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["unique_dst_ports_max"]
+
+    # Count the number of different ports
+    dport_by_src = defaultdict(set)
+    for ip, dport in captured_metrics:
+        dport_by_src[ip].add(dport)
+    
+    if not dport_by_src:  # Handle empty case
+        return 0.0
+    
+    max_ports = max(len(ports) for ports in dport_by_src.values())
+    return float(max_ports)
+
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
     "tcp_ack_ratio": tcp_ack_ratio_calc,
     "tcp_interarrival_time_avg": tcp_interarrival_time_avg_calc,
     "src_ip_packet_rate": src_ip_packet_rate_calc,
-    "src_ip_connection_count": src_ip_connection_count_calc
+    "src_ip_connection_count": src_ip_connection_count_calc,
+    "unique_dst_ports_max": unique_dst_ports_max_calc
 }

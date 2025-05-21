@@ -1,4 +1,4 @@
-from scapy.all import TCP, IP
+from scapy.all import TCP, UDP, IP
 
 def tcp_syn_count_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) and packet[TCP].flags & 0x02:  # Check if the SYN flag is set (value 0x02)
@@ -30,10 +30,16 @@ def src_ip_connection_count_extract(packet, traffic_metrics):
         if packet.haslayer(IP):
             traffic_metrics["src_ip_connection_count"].append(packet[IP].src)
 
+def unique_dst_ports_max_extract(packet, traffic_metrics):
+    if packet.haslayer(IP) and (packet.haslayer(TCP) or packet.haslayer(UDP)) :
+        port_num = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
+        traffic_metrics["unique_dst_ports_max"].append((packet[IP].src, port_num))
+
 EXTRACT_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_extract,
     "tcp_ack_ratio": tcp_ack_ratio_extract,
     "tcp_interarrival_time_avg": tcp_interarrival_time_avg_extract,
     "src_ip_packet_rate": src_ip_packet_rate_extract,
-    "src_ip_connection_count": src_ip_connection_count_extract
+    "src_ip_connection_count": src_ip_connection_count_extract,
+    "unique_dst_ports_max": unique_dst_ports_max_extract
 }
