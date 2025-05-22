@@ -1,11 +1,11 @@
 from scapy.all import AsyncSniffer
 from threading import Lock
 from time import sleep
-from extract import EXTRACT_FUNCTIONS
-from calculate import CALCULATION_FUNCTIONS
-from file_tools import init_csv_file, append_window_results_csv
-from config import CONFIG
-from tagging import TrafficTagger
+from lib.extract import EXTRACT_FUNCTIONS
+from lib.calculate import CALCULATION_FUNCTIONS
+from lib.file_tools import init_csv_file, append_window_results_csv
+from lib.config import CONFIG
+from lib.tagging import TrafficTagger
 
 # Load constants from JSON config
 SNIFF_NETWORK_INTERFACE = CONFIG["SNIFF_NETWORK_INTERFACE"]

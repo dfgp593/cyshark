@@ -1,5 +1,4 @@
 from collections import defaultdict
-from json import dumps
 from config import CONFIG
 
 def tcp_syn_count_calc(traffic_metrics):
