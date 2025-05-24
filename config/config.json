@@ -1,26 +1,40 @@
 {
-  "SNIFF_NETWORK_INTERFACE": "wlp2s0",
-  "SNIFF_WINDOW_SECONDS": 10,
-  "CSV_RESULTS_FILENAME": "./results/traffic_metrics.csv",
-  "EXTRACTED_FEATURES": {
-    "tcp_syn_count": "enabled",
-    "tcp_ack_ratio": "enabled",
-    "tcp_interarrival_time_avg": "enabled",
-    "src_ip_packet_rate": "enabled",
-    "src_ip_connection_count": "enabled",
-    "unique_dst_ports_max": "enabled",
-    "unique_dst_ips_max": "enabled",
-    "port_data_volume_max": "enabled"
-  },
-  "MALICIOUS_THRESHOLDS": {
-    "tcp_syn_count": 1000,
-    "tcp_ack_ratio": 2000,
-    "tcp_interarrival_time_avg": 0.003,
-    "src_ip_packet_rate": 5,
-    "src_ip_connection_count": 5,
-    "unique_dst_ports_max": 100,
-    "unique_dst_ips_max": 50,
-    "port_data_volume_max": 5000000,
-    "activation": "any"
+  "sniff_network_interface": "wlp2s0",
+  "sniff_window_seconds": 10,
+  "csv_results_filename": "./results/traffic_metrics.csv",
+  "malicious_threshold_activation": "any",
+  "extracted_features": {
+    "tcp_syn_count": {
+      "enabled": true,
+      "malicious_threshold": 1000
+    },
+    "tcp_ack_ratio": {
+      "enabled": true,
+      "malicious_threshold": 2000
+    },
+    "tcp_interarrival_time_avg": {
+      "enabled": true,
+      "malicious_threshold": 0.003
+    },
+    "src_ip_packet_rate": {
+      "enabled": true,
+      "malicious_threshold": 5
+    },
+    "src_ip_connection_count": {
+      "enabled": true,
+      "malicious_threshold": 5
+    },
+    "unique_dst_ports_max": {
+      "enabled": true,
+      "malicious_threshold": 100
+    },
+    "unique_dst_ips_max": {
+      "enabled": true,
+      "malicious_threshold": 50
+    },
+    "port_data_volume_max": {
+      "enabled": true,
+      "malicious_threshold": 5000000
+    }
   }
 }

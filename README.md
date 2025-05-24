@@ -6,10 +6,10 @@ Cyshark is a tool that sniffs network traffic (similar to Wireshark) and identif
 
 Edit the configuration file to modify the behavior of the tool.
 
-1. `SNIFF_NETWORK_INTERFACE`: The OS-recognized network interface on the system where the tool is running and from which traffic will be captured.
-2. `SNIFF_WINDOW_SECONDS`: The time window (in seconds) during which traffic is captured and predefined features are calculated.
-3. `CSV_RESULTS_FILENAME`: The name of the `.csv` file where the results will be stored. This file serves as persistent storage for the extracted features and their assigned tags.
-4. `EXTRACTED_FEATURES`: A list of feature names to be calculated for the captured traffic. Each feature is assigned either `enabled` or `disabled`, indicating whether it should be calculated during tool execution.
+1. `sniff_network_interface`: The OS-recognized network interface on the system where the tool is running and from which traffic will be captured.
+2. `sniff_window_seconds`: The time window (in seconds) during which traffic is captured and predefined features are calculated.
+3. `csv_results_filename`: The name of the `.csv` file where the results will be stored. This file serves as persistent storage for the extracted features and their assigned tags.
+4. `extracted_features`: A list of feature names to be calculated for the captured traffic. Each feature is assigned either `enabled` or `disabled`, indicating whether it should be calculated during tool execution.
 
 ## Extracted Features
 
@@ -24,7 +24,7 @@ These features are predefined metrics that help the tool determine whether netwo
 3. `tcp_interarrival_time_avg`: The average time between the arrivals of different TCP packets within a captured window.  
    **Applicable only to TCP-layer packets.**
 
-4. `src_ip_packet_rate`: The average packet rate [packets per second] from the same IP address. First, a list is generated with the number of packets sent by each IP. Then, using the `SNIFF_WINDOW_SECONDS` parameter, the packet rate is calculated for each IP. Finally, the average of these rates is computed and used as the final metric.
+4. `src_ip_packet_rate`: The average packet rate [packets per second] from the same IP address. First, a list is generated with the number of packets sent by each IP. Then, using the `sniff_window_seconds` parameter, the packet rate is calculated for each IP. Finally, the average of these rates is computed and used as the final metric.
    **Applicable only to IP-layer packets.**
 
 5. `src_ip_connection_count`: The average number of connection initiation packets (with the `TCP SYN` flag set) seen from the same IP address. First, a list is created with the count of `TCP SYN` packets for each IP. Then, the average of these counts is calculated and used as the final metric.

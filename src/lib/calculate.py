@@ -40,7 +40,7 @@ def tcp_interarrival_time_avg_calc(traffic_metrics):
 
 def src_ip_packet_rate_calc(traffic_metrics):
     captured_metrics = traffic_metrics["src_ip_packet_rate"]
-    window_duration = CONFIG["SNIFF_WINDOW_SECONDS"]
+    window_duration = CONFIG["sniff_window_seconds"]
 
     # Counting IP ocurrences during the window
     ip_counts = defaultdict(int)
