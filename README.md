@@ -1,15 +1,96 @@
 # Cyshark
 
-Cyshark is a tool that sniffs network traffic (similar to Wireshark) and identifies malicious patterns based on extracted features and rules.
+Cyshark is a tool that captures (sniffs) network traffic (similar to Wireshark) and identifies malicious patterns based on extracted features and predefined rules.
+
+## Getting Started
+
+There are two methods to run the application:
+
+### Using a Python Environment
+
+This is the native method for running the application and is also recommended for development purposes.
+
+**Prerequisites**
+
+- Python v3.12 or newer
+- Pip v24.0 or newer
+
+**Steps**
+
+1. Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+2. Activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+3. Install Python dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+4. Run the application from the root folder of the project:
+
+```bash
+sudo $(which python) src/main.py
+```
+
+5. To deactivate the virtual environment:
+
+```bash
+deactivate
+```
+
+### Using Docker
+
+The application is already dockerized and ready for immediate building and deployment using Docker.
+
+| Note: You may need sudo permissions to run thess commands.
+
+**Prerequisites**
+
+- Docker v28.1 or newer
+
+**Steps**
+
+1. Build the Docker image:
+
+```bash
+docker compose build
+```
+
+2. Run the application:
+
+```bash
+docker compose up
+```
+
+In both scenarios, the application relies on two directories that **must be present**:
+
+- `results/`
+- `config/`
+
+In particular, a valid config file must exist inside the `config/` directory for the application to run properly. The next section explains the config file in detail.
 
 ## Configuration File
 
-Edit the configuration file to modify the behavior of the tool.
+The configuration file is an editable `.json` file that defines all the input parameters required for the application to function correctly. Below is a description of each supported configuration field:
 
 1. `sniff_network_interface`: The OS-recognized network interface on the system where the tool is running and from which traffic will be captured.
 2. `sniff_window_seconds`: The time window (in seconds) during which traffic is captured and predefined features are calculated.
 3. `csv_results_filename`: The name of the `.csv` file where the results will be stored. This file serves as persistent storage for the extracted features and their assigned tags.
-4. `extracted_features`: A list of feature names to be calculated for the captured traffic. Each feature is assigned either `enabled` or `disabled`, indicating whether it should be calculated during tool execution.
+4. `malicious_threshold_activation`: The strategy used to determine if the analyzed traffic is malicious. It can be:
+   - `any`: If any feature exceeds its threshold, the traffic is labeled as malicious.
+   - `all`: All features must exceed their thresholds for the traffic to be considered malicious.
+5. `extracted_features`: A dictionary where each key is the name of a feature. Each feature contains:
+   - `enabled`: Boolean to enable/disable the feature.
+   - `malicious_threshold`: A numeric threshold above which the feature is considered to indicate malicious behavior.
 
 ## Extracted Features
 
