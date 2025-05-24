@@ -1,0 +1,10 @@
+services:
+  cyshark:
+    build: .
+    volumes:
+      - ./results:/app/results
+      - ./config:/app/config
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW

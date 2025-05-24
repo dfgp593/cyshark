@@ -1,5 +1,5 @@
 from collections import defaultdict
-from config import CONFIG
+from lib.config import CONFIG
 
 def tcp_syn_count_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_syn_count"]

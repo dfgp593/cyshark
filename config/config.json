@@ -1,7 +1,7 @@
 {
   "SNIFF_NETWORK_INTERFACE": "wlp2s0",
   "SNIFF_WINDOW_SECONDS": 10,
-  "CSV_RESULTS_FILENAME": "traffic_metrics.csv",
+  "CSV_RESULTS_FILENAME": "./results/traffic_metrics.csv",
   "EXTRACTED_FEATURES": {
     "tcp_syn_count": "enabled",
     "tcp_ack_ratio": "enabled",
