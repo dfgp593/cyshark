@@ -51,7 +51,8 @@ deactivate
 
 The application is already dockerized and ready for immediate building and deployment using Docker.
 
-| Note: You may need sudo permissions to run thess commands.
+> [!NOTE] 
+> Note: You may need sudo permissions to run thess commands.
 
 **Prerequisites**
 

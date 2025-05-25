@@ -10,19 +10,19 @@
     },
     "tcp_ack_ratio": {
       "enabled": true,
-      "malicious_threshold": 2000
+      "malicious_threshold": 10
     },
     "tcp_interarrival_time_avg": {
       "enabled": true,
-      "malicious_threshold": 0.003
+      "malicious_threshold": 5
     },
     "src_ip_packet_rate": {
       "enabled": true,
-      "malicious_threshold": 5
+      "malicious_threshold": 5000
     },
     "src_ip_connection_count": {
       "enabled": true,
-      "malicious_threshold": 5
+      "malicious_threshold": 50
     },
     "unique_dst_ports_max": {
       "enabled": true,
@@ -34,7 +34,7 @@
     },
     "port_data_volume_max": {
       "enabled": true,
-      "malicious_threshold": 5000000
+      "malicious_threshold": 10000000
     }
   }
 }
