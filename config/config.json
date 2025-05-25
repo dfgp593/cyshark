@@ -5,34 +5,42 @@
   "malicious_threshold_activation": "any",
   "extracted_features": {
     "tcp_syn_count": {
+      "identifier": 1,
       "enabled": true,
       "malicious_threshold": 1000
     },
     "tcp_ack_ratio": {
+      "identifier": 2,
       "enabled": true,
-      "malicious_threshold": 10
+      "malicious_threshold": 500
     },
     "tcp_interarrival_time_avg": {
+      "identifier": 3,
       "enabled": true,
       "malicious_threshold": 5
     },
     "src_ip_packet_rate": {
+      "identifier": 4,
       "enabled": true,
-      "malicious_threshold": 5000
+      "malicious_threshold": 150
     },
     "src_ip_connection_count": {
+      "identifier": 5,
       "enabled": true,
       "malicious_threshold": 50
     },
     "unique_dst_ports_max": {
+      "identifier": 6,
       "enabled": true,
       "malicious_threshold": 100
     },
     "unique_dst_ips_max": {
+      "identifier": 7,
       "enabled": true,
       "malicious_threshold": 50
     },
     "port_data_volume_max": {
+      "identifier": 8,
       "enabled": true,
       "malicious_threshold": 10000000
     }

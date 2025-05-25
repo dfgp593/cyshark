@@ -90,6 +90,7 @@ The configuration file is an editable `.json` file that defines all the input pa
    - `any`: If any feature exceeds its threshold, the traffic is labeled as malicious.
    - `all`: All features must exceed their thresholds for the traffic to be considered malicious.
 5. `extracted_features`: A dictionary where each key is the name of a feature. Each feature contains:
+   - `identifier`: Unique identifier number within the extracted features list
    - `enabled`: Boolean to enable/disable the feature.
    - `malicious_threshold`: A numeric threshold above which the feature is considered to indicate malicious behavior.
 
