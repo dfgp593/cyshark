@@ -7,7 +7,7 @@ def tcp_syn_count_calc(traffic_metrics):
     for item in captured_metrics:
         if item:
             counter += 1
-    return float(counter)
+    return round(float(counter), 2)
 
 def tcp_ack_ratio_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_ack_ratio"]
@@ -23,7 +23,7 @@ def tcp_ack_ratio_calc(traffic_metrics):
             ack_counter += 1
     if syn_counter == 0:    # Conflict with division by zero
         return 0.0
-    return ack_counter / syn_counter
+    return round((ack_counter / syn_counter), 2)
 
 def tcp_interarrival_time_avg_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_interarrival_time_avg"]
@@ -36,7 +36,7 @@ def tcp_interarrival_time_avg_calc(traffic_metrics):
         inter_arrival_times.append(delta)
 
     avg = sum(inter_arrival_times) / len(inter_arrival_times)
-    return avg
+    return round(avg, 2)
 
 def src_ip_packet_rate_calc(traffic_metrics):
     captured_metrics = traffic_metrics["src_ip_packet_rate"]
@@ -53,7 +53,7 @@ def src_ip_packet_rate_calc(traffic_metrics):
     # Calculate IP rate and store into an array
     rates = [count/window_duration for ip, count in ip_counts.items()]
     avg_rate = sum(rates) / len(rates)
-    return avg_rate
+    return round(avg_rate, 2)
 
 def src_ip_connection_count_calc(traffic_metrics):
     captured_metrics = traffic_metrics["src_ip_connection_count"]
@@ -68,7 +68,7 @@ def src_ip_connection_count_calc(traffic_metrics):
     
     connection_counts = list(ip_connections.values())
     avg_rate = sum(connection_counts) / len(connection_counts)
-    return avg_rate
+    return round(avg_rate, 2)
 
 def unique_dst_ports_max_calc(traffic_metrics):
     captured_metrics = traffic_metrics["unique_dst_ports_max"]
@@ -82,7 +82,7 @@ def unique_dst_ports_max_calc(traffic_metrics):
         return 0.0
     
     max_ports = max(len(v) for v in dport_by_src.values())
-    return float(max_ports)
+    return round(float(max_ports), 2)
 
 def unique_dst_ips_max_calc(traffic_metrics):
     captured_metrics = traffic_metrics["unique_dst_ips_max"]
@@ -96,7 +96,7 @@ def unique_dst_ips_max_calc(traffic_metrics):
         return 0.0
     
     max_dst_ip = max(len(v) for v in dst_ip_by_src.values())
-    return float(max_dst_ip)
+    return round(float(max_dst_ip), 2)
 
 def port_data_volume_max_calc(traffic_metrics):
     captured_metrics = traffic_metrics["port_data_volume_max"]
@@ -109,7 +109,7 @@ def port_data_volume_max_calc(traffic_metrics):
         return 0.0
     
     max_volume = max(port_volumes.values())
-    return max_volume
+    return round(max_volume, 2)
 
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
