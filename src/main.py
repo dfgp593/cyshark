@@ -1,11 +1,10 @@
 from scapy.all import AsyncSniffer
 from threading import Lock
 from time import sleep
-from lib.extract import EXTRACT_FUNCTIONS
+from lib.extract import EXTRACT_FUNCTIONS, attack_marker_extract
 from lib.calculate import CALCULATION_FUNCTIONS
 from lib.file_tools import init_csv_file, append_window_results_csv
 from lib.config import CONFIG
-from lib.tagging import TrafficTagger
 
 # Load constants from JSON config
 sniff_network_interface = CONFIG["sniff_network_interface"]
@@ -14,7 +13,6 @@ extracted_features = CONFIG["extracted_features"]
 csv_results_filename = CONFIG["csv_results_filename"]
 
 # Global variables
-tagger = TrafficTagger(CONFIG)
 traffic_metrics_lock = Lock()
 traffic_metrics = {key: [] for key, value in extracted_features.items() if value["enabled"] }
 features_extract_func = [
@@ -37,6 +35,7 @@ def process_packet(packet):
     with traffic_metrics_lock:
         for extract_func in features_extract_func:
             extract_func(packet, traffic_metrics)
+        attack_marker_extract(packet)
 
 # Traffic sniffer function
 def capture_traffic(interface):
@@ -57,19 +56,9 @@ def process_metrics_window():
     for calc_func in features_calc_func:
         results_current_w.append(calc_func(current_metrics))
 
-    # Convert results to dict
-    results_current_w_dict = dict(zip(
-        [key for key, value in extracted_features.items() if value["enabled"]],
-        results_current_w
-    ))
-
-    # Apply tagging
-    is_malicious = tagger.is_malicious(results_current_w_dict)
-    results_current_w.append(int(is_malicious))  # Tag is saved as 0 or 1
-
-    # Appending current window results to .csv
-    append_window_results_csv(csv_results_filename, results_current_w)
-    print("Results of the window:", results_current_w)
+    # Appending current window results to .csv (tagging is also applied)
+    output_tag = append_window_results_csv(csv_results_filename, results_current_w, sniff_window_seconds)
+    print("Results of the window:", results_current_w, output_tag)
 
 # Main function
 if __name__ == "__main__":

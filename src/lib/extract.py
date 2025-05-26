@@ -1,5 +1,19 @@
 from scapy.all import TCP, UDP, IP, Raw
 
+attack_intervals = []
+
+def attack_marker_extract(packet):
+    global attack_intervals
+    if packet.haslayer(TCP) and packet[TCP].dport == 9999:
+        marker_value = packet[TCP].seq
+        timestamp = packet.time
+        
+        if marker_value == 0x4D41524B:  # "MARK"
+            attack_intervals.append({"start": timestamp, "end": None})
+        elif marker_value == 0x454E444D:  # "ENDM"
+            if attack_intervals and attack_intervals[-1]["end"] is None:
+                attack_intervals[-1]["end"] = timestamp
+
 def tcp_syn_count_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) and packet[TCP].flags & 0x02:  # Check if the SYN flag is set (value 0x02)
         traffic_metrics["tcp_syn_count"].append(True)

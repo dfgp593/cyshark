@@ -1,20 +1,14 @@
-class TrafficTagger:
-    def __init__(self, config):
-        self.extracted_features = config["extracted_features"]
-        self.activation_mode = config["malicious_threshold_activation"]
+from lib.extract import attack_intervals
+
+def is_malicious(timestamp, window_duration):
+    window_start = timestamp
+    window_end = timestamp + window_duration
+    
+    for interval in attack_intervals:
+        attack_start = interval["start"]
+        attack_end = interval["end"] or float('inf')
         
-    def is_malicious(self, metrics):
-        triggered = []
-        for key, value in self.extracted_features.items():
-            if not value["enabled"]:
-                continue
-            metric = metrics[key]
-            if metric is None:
-                continue  
-            triggered.append(metric > value["malicious_threshold"])
-        if not triggered:
-            return False
-        if self.activation_mode == "any":
-            return any(triggered)
-        else:
-            return all(triggered)
+        # Verify superposition of attack windows
+        if (window_start <= attack_end) and (window_end >= attack_start):
+            return True
+    return False

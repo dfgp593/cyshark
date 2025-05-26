@@ -6,43 +6,35 @@
   "extracted_features": {
     "tcp_syn_count": {
       "identifier": 1,
-      "enabled": true,
-      "malicious_threshold": 1000
+      "enabled": true
     },
     "tcp_ack_ratio": {
       "identifier": 2,
-      "enabled": true,
-      "malicious_threshold": 500
+      "enabled": true
     },
     "tcp_interarrival_time_avg": {
       "identifier": 3,
-      "enabled": true,
-      "malicious_threshold": 5
+      "enabled": true
     },
     "src_ip_packet_rate": {
       "identifier": 4,
-      "enabled": true,
-      "malicious_threshold": 150
+      "enabled": true
     },
     "src_ip_connection_count": {
       "identifier": 5,
-      "enabled": true,
-      "malicious_threshold": 50
+      "enabled": true
     },
     "unique_dst_ports_max": {
       "identifier": 6,
-      "enabled": true,
-      "malicious_threshold": 100
+      "enabled": true
     },
     "unique_dst_ips_max": {
       "identifier": 7,
-      "enabled": true,
-      "malicious_threshold": 50
+      "enabled": true
     },
     "port_data_volume_max": {
       "identifier": 8,
-      "enabled": true,
-      "malicious_threshold": 10000000
+      "enabled": true
     }
   }
 }
