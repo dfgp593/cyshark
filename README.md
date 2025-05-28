@@ -129,6 +129,8 @@ The project includes an attack simulation script designed to generate controlled
 1. Generates pseudo-malicious traffic for specific attack types
 2. Automatically influences on Cyshark's behavior for it to tag malicious traffic periods in the output dataset
 
+This script was created to be scalable, multiple attack types can be ran but the corresponding logic has to be added. The logic is added using python code but underneath it calls `shell` commands. Make sure to install the necessary pacakges in your OS or in the `attack_simulator.Dockerfile` to be able to use those commands.
+
 ### How It Works
 
 The script uses specially crafted TCP marker packets (sent before and after attacks) that Cyshark recognizes:
@@ -148,15 +150,12 @@ Using the same environment configured in the *Getting Started* section:
 sudo $(which python) src/attack_simulator.py <victim_ip> [options]
 ```
 
-Required Arguments:
-Argument	Description	Example
-victim_ip	Target IP address	192.168.1.100
+- Required Arguments:
+   - **victim_ip** - it is the target IP address
 
-Key Options:
-Option	Description	Default	Allowed Values
---type	Attack type	syn_flood	syn_flood, udp_flood, port_scan
---duration	Attack duration in seconds	30	1-3600
---intensity	Packets per second	1000	10-100000
+- Optional Arguments:
+   - **type** - it is the attack type which can be. Default is "syn_flood"
+   - **duration**	- attack duration in seconds. Default is "60"
 
 #### Method 2: Docker Execution
 
@@ -173,7 +172,7 @@ docker run --rm \
   --cap-add=NET_ADMIN \
   --network host \
   cyshark-attacker \
-  192.168.1.100 --type syn_flood --duration 20
+  <victim_ip> [options]
 ```
 
 > [!NOTE] 
