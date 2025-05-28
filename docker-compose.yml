@@ -1,6 +1,7 @@
 services:
   cyshark:
     build: .
+    image: cyshark:latest
     volumes:
       - ./results:/app/results
       - ./config:/app/config

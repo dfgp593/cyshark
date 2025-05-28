@@ -121,3 +121,60 @@ These features are predefined metrics that help the tool determine whether netwo
 
 8. `port_data_volume_max`: The maximum accumulated data volume (in bytes) observed on any single destination port during the capture window. This metric sums the payload sizes of all packets directed to each port and returns the highest value found.. 
    **Applicable only to IP-layer packets with transport layer (TCP or UDP) headers.**
+
+## Attack Simulator Script
+
+The project includes an attack simulation script designed to generate controlled malicious traffic patterns that Cyshark can detect. This script serves two key purposes:
+
+1. Generates pseudo-malicious traffic for specific attack types
+2. Automatically influences on Cyshark's behavior for it to tag malicious traffic periods in the output dataset
+
+### How It Works
+
+The script uses specially crafted TCP marker packets (sent before and after attacks) that Cyshark recognizes:
+
+- Start Marker: Sent when attack begins (`flags="E"`, `seq=0x4D41524B` ["MARK"])
+- End Marker: Sent when attack completes (`flags="E"`, `seq=0x454E444D` ["ENDM"])
+
+Cyshark automatically tags all captured traffic between these markers with `is_malicious=1` in the output dataset.
+
+### Usage Methods
+
+#### Method 1: Python Environment
+
+Using the same environment configured in the *Getting Started* section:
+
+```bash
+sudo $(which python) src/attack_simulator.py <victim_ip> [options]
+```
+
+Required Arguments:
+Argument	Description	Example
+victim_ip	Target IP address	192.168.1.100
+
+Key Options:
+Option	Description	Default	Allowed Values
+--type	Attack type	syn_flood	syn_flood, udp_flood, port_scan
+--duration	Attack duration in seconds	30	1-3600
+--intensity	Packets per second	1000	10-100000
+
+#### Method 2: Docker Execution
+
+1. Build the attack simulator image:
+
+```bash
+docker build -f attack_simulator.Dockerfile -t cyshark-attacker .
+```
+
+2. Run the simulation:
+
+```bash
+docker run --rm \
+  --cap-add=NET_ADMIN \
+  --network host \
+  cyshark-attacker \
+  192.168.1.100 --type syn_flood --duration 20
+```
+
+> [!NOTE] 
+> Note: These commands require elevated privileges (sudo or --cap-add=NET_ADMIN) to craft raw network packets.

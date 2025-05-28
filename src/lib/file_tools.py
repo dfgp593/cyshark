@@ -11,9 +11,9 @@ def init_csv_file(filename, extracted_features):
         csv_writer.writerow(header)
 
 def append_window_results_csv(filename, result, window_duration):
-    timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    timestamp = datetime.datetime.now(datetime.timezone.utc)
     tag = 1 if is_malicious(timestamp, window_duration) else 0
     with open(filename, 'a', newline='') as csvfile:
         csv_writer = writer(csvfile)
-        csv_writer.writerow([timestamp] + result + [tag])
+        csv_writer.writerow([timestamp.isoformat()] + result + [tag])
     return tag
