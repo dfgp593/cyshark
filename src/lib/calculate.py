@@ -1,5 +1,6 @@
 from collections import defaultdict
 from lib.config import CONFIG
+from json import dumps
 
 def tcp_syn_count_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_syn_count"]
@@ -98,18 +99,17 @@ def unique_dst_ips_max_calc(traffic_metrics):
     max_dst_ip = max(len(v) for v in dst_ip_by_src.values())
     return round(float(max_dst_ip), 2)
 
-def port_data_volume_max_calc(traffic_metrics):
-    captured_metrics = traffic_metrics["port_data_volume_max"]
+def socket_dest_data_volume_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["socket_dest_data_volume"]
 
     port_volumes = defaultdict(float)
-    for port, size in captured_metrics:
-        port_volumes[port] += size
+    for dst_ip, port, size in captured_metrics:
+        port_volumes[dst_ip + ":" + str(port)] += size
 
     if not port_volumes:  # Handle empty case
         return 0.0
-    
-    max_volume = max(port_volumes.values())
-    return round(max_volume, 2)
+
+    return dumps(port_volumes, separators=("-", ":"))
 
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
@@ -119,5 +119,5 @@ CALCULATION_FUNCTIONS = {
     "src_ip_connection_count": src_ip_connection_count_calc,
     "unique_dst_ports_max": unique_dst_ports_max_calc,
     "unique_dst_ips_max": unique_dst_ips_max_calc,
-    "port_data_volume_max": port_data_volume_max_calc
+    "socket_dest_data_volume": socket_dest_data_volume_calc
 }

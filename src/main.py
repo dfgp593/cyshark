@@ -65,7 +65,7 @@ if __name__ == "__main__":
     try:
         init_csv_file(csv_results_filename, extracted_features)
     except Exception as e:
-        print("Error while initializing .csv file: " + e)
+        print("Error while initializing .csv file: " + str(e))
 
     sniffer = capture_traffic(sniff_network_interface)
     try:

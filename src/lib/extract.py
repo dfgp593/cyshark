@@ -54,10 +54,10 @@ def unique_dst_ips_max_extract(packet, traffic_metrics):
     if packet.haslayer(IP):
         traffic_metrics["unique_dst_ips_max"].append((packet[IP].src, packet[IP].dst))
 
-def port_data_volume_max_extract(packet, traffic_metrics):
+def socket_dest_data_volume_extract(packet, traffic_metrics):
     if (packet.haslayer(TCP) or packet.haslayer(UDP)) and packet.haslayer(Raw):
         port = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
-        traffic_metrics["port_data_volume_max"].append((port, len(packet[Raw])))
+        traffic_metrics["socket_dest_data_volume"].append((packet[IP].dst, port, len(packet[Raw])))
 
 EXTRACT_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_extract,
@@ -67,5 +67,5 @@ EXTRACT_FUNCTIONS = {
     "src_ip_connection_count": src_ip_connection_count_extract,
     "unique_dst_ports_max": unique_dst_ports_max_extract,
     "unique_dst_ips_max": unique_dst_ips_max_extract,
-    "port_data_volume_max": port_data_volume_max_extract
+    "socket_dest_data_volume": socket_dest_data_volume_extract
 }

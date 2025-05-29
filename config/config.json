@@ -32,7 +32,7 @@
       "identifier": 7,
       "enabled": true
     },
-    "port_data_volume_max": {
+    "socket_dest_data_volume": {
       "identifier": 8,
       "enabled": true
     }

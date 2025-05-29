@@ -119,7 +119,7 @@ These features are predefined metrics that help the tool determine whether netwo
 7. `unique_dst_ips_max`: The maximum number of unique destination IP addresses contacted by a single source IP within the capture window. For each source IP, a set of all destination IPs it attempted to communicate with is recorded. The largest of these counts (i.e., the source IP that contacted the most distinct destination addresses) is selected as the final metric. 
    **Applicable only to IP-layer packets with transport layer (TCP or UDP) headers.**
 
-8. `port_data_volume_max`: The maximum accumulated data volume (in bytes) observed on any single destination port during the capture window. This metric sums the payload sizes of all packets directed to each port and returns the highest value found.. 
+8. `socket_dest_data_volume`: Dictionary with destination socket (key) and accumulated data volume (values) in bytes observed on any single destination destionation IP/port during the capture window.
    **Applicable only to IP-layer packets with transport layer (TCP or UDP) headers.**
 
 ## Attack Simulator Script
