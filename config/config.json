@@ -35,6 +35,10 @@
     "socket_dest_data_volume": {
       "identifier": 8,
       "enabled": true
+    },
+    "tcp_reset_count": {
+      "identifier": 9,
+      "enabled": true
     }
   }
 }

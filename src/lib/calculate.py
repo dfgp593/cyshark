@@ -8,7 +8,7 @@ def tcp_syn_count_calc(traffic_metrics):
     for item in captured_metrics:
         if item:
             counter += 1
-    return round(float(counter), 2)
+    return counter
 
 def tcp_ack_ratio_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_ack_ratio"]
@@ -83,7 +83,7 @@ def unique_dst_ports_max_calc(traffic_metrics):
         return 0.0
     
     max_ports = max(len(v) for v in dport_by_src.values())
-    return round(float(max_ports), 2)
+    return max_ports
 
 def unique_dst_ips_max_calc(traffic_metrics):
     captured_metrics = traffic_metrics["unique_dst_ips_max"]
@@ -97,19 +97,27 @@ def unique_dst_ips_max_calc(traffic_metrics):
         return 0.0
     
     max_dst_ip = max(len(v) for v in dst_ip_by_src.values())
-    return round(float(max_dst_ip), 2)
+    return max_dst_ip
 
 def socket_dest_data_volume_calc(traffic_metrics):
     captured_metrics = traffic_metrics["socket_dest_data_volume"]
 
-    port_volumes = defaultdict(float)
+    socket_volumes = defaultdict(int)
     for dst_ip, port, size in captured_metrics:
-        port_volumes[dst_ip + ":" + str(port)] += size
+        socket_volumes[dst_ip + ":" + str(port)] += size
 
-    if not port_volumes:  # Handle empty case
+    if not socket_volumes:  # Handle empty case
         return 0.0
 
-    return dumps(port_volumes, separators=("-", ":"))
+    return dumps(socket_volumes, separators=("-", ":"))
+
+def tcp_reset_count_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["tcp_reset_count"]
+    counter = 0
+    for item in captured_metrics:
+        if item:
+            counter += 1
+    return counter
 
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
@@ -119,5 +127,6 @@ CALCULATION_FUNCTIONS = {
     "src_ip_connection_count": src_ip_connection_count_calc,
     "unique_dst_ports_max": unique_dst_ports_max_calc,
     "unique_dst_ips_max": unique_dst_ips_max_calc,
-    "socket_dest_data_volume": socket_dest_data_volume_calc
+    "socket_dest_data_volume": socket_dest_data_volume_calc,
+    "tcp_reset_count": tcp_reset_count_calc
 }

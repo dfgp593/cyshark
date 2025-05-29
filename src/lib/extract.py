@@ -59,6 +59,10 @@ def socket_dest_data_volume_extract(packet, traffic_metrics):
         port = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
         traffic_metrics["socket_dest_data_volume"].append((packet[IP].dst, port, len(packet[Raw])))
 
+def tcp_reset_count_extract(packet, traffic_metrics):
+    if packet.haslayer(TCP) and packet[TCP].flags & 0x04:  # Check if the RST flag is set (value 0x04)
+        traffic_metrics["tcp_reset_count"].append(True)
+
 EXTRACT_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_extract,
     "tcp_ack_ratio": tcp_ack_ratio_extract,
@@ -67,5 +71,6 @@ EXTRACT_FUNCTIONS = {
     "src_ip_connection_count": src_ip_connection_count_extract,
     "unique_dst_ports_max": unique_dst_ports_max_extract,
     "unique_dst_ips_max": unique_dst_ips_max_extract,
-    "socket_dest_data_volume": socket_dest_data_volume_extract
+    "socket_dest_data_volume": socket_dest_data_volume_extract,
+    "tcp_reset_count": tcp_reset_count_extract
 }
