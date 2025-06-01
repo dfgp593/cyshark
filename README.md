@@ -52,7 +52,7 @@ deactivate
 The application is already dockerized and ready for immediate building and deployment using Docker.
 
 > [!NOTE] 
-> Note: You may need sudo permissions to run thess commands.
+> You may need sudo permissions to run thess commands.
 
 **Prerequisites**
 
@@ -122,6 +122,9 @@ These features are predefined metrics that help the tool determine whether netwo
 8. `socket_dest_data_volume`: Dictionary with destination socket (key) and accumulated data volume (values) in bytes observed on any single destination destionation IP/port during the capture window.
    **Applicable only to IP-layer packets with transport layer (TCP or UDP) headers.**
 
+9. `tcp_reset_count`: The number of packets with the `TCP RST` flag set.  
+   **Applicable only to TCP-layer packets.**
+
 ## Attack Simulator Script
 
 The project includes an attack simulation script designed to generate controlled malicious traffic patterns that Cyshark can detect. This script serves two key purposes:
@@ -176,4 +179,4 @@ docker run --rm \
 ```
 
 > [!NOTE] 
-> Note: These commands require elevated privileges (sudo or --cap-add=NET_ADMIN) to craft raw network packets.
+> These commands require elevated privileges (sudo or --cap-add=NET_ADMIN) to craft raw network packets.
