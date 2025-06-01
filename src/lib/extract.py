@@ -44,15 +44,15 @@ def src_ip_connection_count_extract(packet, traffic_metrics):
         if packet.haslayer(IP):
             traffic_metrics["src_ip_connection_count"].append(packet[IP].src)
 
-def unique_dst_ports_max_extract(packet, traffic_metrics):
+def unique_dst_ports_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) or packet.haslayer(UDP):
         if packet.haslayer(IP):
             port_num = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
-            traffic_metrics["unique_dst_ports_max"].append((packet[IP].src, port_num))
+            traffic_metrics["unique_dst_ports"].append((packet[IP].src, port_num))
 
-def unique_dst_ips_max_extract(packet, traffic_metrics):
+def unique_dst_ips_extract(packet, traffic_metrics):
     if packet.haslayer(IP):
-        traffic_metrics["unique_dst_ips_max"].append((packet[IP].src, packet[IP].dst))
+        traffic_metrics["unique_dst_ips"].append((packet[IP].src, packet[IP].dst))
 
 def socket_dest_data_volume_extract(packet, traffic_metrics):
     if (packet.haslayer(TCP) or packet.haslayer(UDP)) and packet.haslayer(Raw):
@@ -69,8 +69,8 @@ EXTRACT_FUNCTIONS = {
     "tcp_interarrival_time_avg": tcp_interarrival_time_avg_extract,
     "src_ip_packet_rate": src_ip_packet_rate_extract,
     "src_ip_connection_count": src_ip_connection_count_extract,
-    "unique_dst_ports_max": unique_dst_ports_max_extract,
-    "unique_dst_ips_max": unique_dst_ips_max_extract,
+    "unique_dst_ports": unique_dst_ports_extract,
+    "unique_dst_ips": unique_dst_ips_extract,
     "socket_dest_data_volume": socket_dest_data_volume_extract,
     "tcp_reset_count": tcp_reset_count_extract
 }

@@ -24,11 +24,11 @@
       "identifier": 5,
       "enabled": true
     },
-    "unique_dst_ports_max": {
+    "unique_dst_ports": {
       "identifier": 6,
       "enabled": true
     },
-    "unique_dst_ips_max": {
+    "unique_dst_ips": {
       "identifier": 7,
       "enabled": true
     },

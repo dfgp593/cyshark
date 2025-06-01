@@ -113,10 +113,10 @@ These features are predefined metrics that help the tool determine whether netwo
 5. `src_ip_connection_count`: The average number of connection initiation packets (with the `TCP SYN` flag set) seen from the same IP address. First, a list is created with the count of `TCP SYN` packets for each IP. Then, the average of these counts is calculated and used as the final metric.
    **Applicable only to IP-layer packets.**
 
-6. `unique_dst_ports_max`: The maximum number of unique destination ports contacted by a single source IP within the capture window. For each source IP, a set of all destination ports it attempted to connect to is recorded. Then, the largest of these counts (i.e., the source IP that contacted the most distinct destination ports) is selected as the final metric. 
+6. `unique_dst_ports`: Dictionary with source IP (key) and number of different destination ports to which the communication is done within the capture window.
    **Applicable only to IP-layer packets with transport layer (TCP or UDP) headers.**
 
-7. `unique_dst_ips_max`: The maximum number of unique destination IP addresses contacted by a single source IP within the capture window. For each source IP, a set of all destination IPs it attempted to communicate with is recorded. The largest of these counts (i.e., the source IP that contacted the most distinct destination addresses) is selected as the final metric. 
+7. `unique_dst_ips`: Dictionary with source IP (key) and number of different destination IP to which the communication is done within the capture window.
    **Applicable only to IP-layer packets with transport layer (TCP or UDP) headers.**
 
 8. `socket_dest_data_volume`: Dictionary with destination socket (key) and accumulated data volume (values) in bytes observed on any single destination destionation IP/port during the capture window.
