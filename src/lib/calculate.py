@@ -80,7 +80,7 @@ def unique_dst_ports_calc(traffic_metrics):
         dport_by_src[ip].add(dport)
     
     if not dport_by_src:  # Handle empty case
-        return 0.0
+        return 0
     
     num_dst_port = {k: len(v) for k, v in dport_by_src.items()}
     return dumps(num_dst_port, separators=("-", ":"))
@@ -94,7 +94,7 @@ def unique_dst_ips_calc(traffic_metrics):
         dst_ip_by_src[src_ip].add(dst_ip)
     
     if not dst_ip_by_src:  # Handle empty case
-        return 0.0
+        return 0
     
     num_dst_ip = {k: len(v) for k, v in dst_ip_by_src.items()}
     return dumps(num_dst_ip, separators=("-", ":"))
@@ -107,7 +107,7 @@ def socket_dest_data_volume_calc(traffic_metrics):
         socket_volumes[dst_ip + ":" + str(port)] += size
 
     if not socket_volumes:  # Handle empty case
-        return 0.0
+        return 0
 
     return dumps(socket_volumes, separators=("-", ":"))
 
@@ -119,6 +119,19 @@ def tcp_reset_count_calc(traffic_metrics):
             counter += 1
     return counter
 
+def rej_rst_error_rate_calc(traffic_metrics):
+    captured_metrics = traffic_metrics["rej_rst_error_rate"]
+    rst_rej_count = 0
+    syn_count = 0
+    for item in captured_metrics:
+        if item:
+            rst_rej_count += 1
+        else:
+            syn_count += 1
+    if syn_count == 0:  # Handle division by zero
+        return 0.0
+    return round(rst_rej_count/syn_count, 2)
+
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
     "tcp_ack_ratio": tcp_ack_ratio_calc,
@@ -128,5 +141,6 @@ CALCULATION_FUNCTIONS = {
     "unique_dst_ports": unique_dst_ports_calc,
     "unique_dst_ips": unique_dst_ips_calc,
     "socket_dest_data_volume": socket_dest_data_volume_calc,
-    "tcp_reset_count": tcp_reset_count_calc
+    "tcp_reset_count": tcp_reset_count_calc,
+    "rej_rst_error_rate": rej_rst_error_rate_calc
 }

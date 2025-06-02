@@ -21,7 +21,7 @@ def tcp_syn_count_extract(packet, traffic_metrics):
 def tcp_ack_ratio_extract(packet, traffic_metrics):
     if packet.haslayer(TCP):
         ack_flag = packet[TCP].flags & 0x10 != 0  # Check if the ACK flag is set (value 0x10)
-        syn_flag = packet[TCP].flags & 0x02 != 0  # Check if the SYN flag is set (value 0x02)
+        syn_flag = packet[TCP].flags & 0x02 != 0  # Check if the SYN flag is set
         if syn_flag and ack_flag:
             traffic_metrics["tcp_ack_ratio"].append(0)
         elif syn_flag and not ack_flag:
@@ -60,8 +60,15 @@ def socket_dest_data_volume_extract(packet, traffic_metrics):
         traffic_metrics["socket_dest_data_volume"].append((packet[IP].dst, port, len(packet[Raw])))
 
 def tcp_reset_count_extract(packet, traffic_metrics):
-    if packet.haslayer(TCP) and packet[TCP].flags & 0x04:  # Check if the RST flag is set (value 0x04)
+    if packet.haslayer(TCP) and packet[TCP].flags & 0x04:  # Check if the RST flag is set
         traffic_metrics["tcp_reset_count"].append(True)
+
+def rej_rst_error_rate_extract(packet, traffic_metrics):
+    if packet.haslayer(TCP):
+        if packet[TCP].flags & 0x04 or packet[TCP].reserved == 0x1: # Check RST or REJ special flag are set (conn rst or reject)
+            traffic_metrics["rej_rst_error_rate"].append(True)
+        if packet[TCP].flags & 0x02 and not packet[TCP].flags & 0x10:   # Check if SYN and not ACK flags are set (conn attempt)
+            traffic_metrics["rej_rst_error_rate"].append(False)
 
 EXTRACT_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_extract,
@@ -72,5 +79,6 @@ EXTRACT_FUNCTIONS = {
     "unique_dst_ports": unique_dst_ports_extract,
     "unique_dst_ips": unique_dst_ips_extract,
     "socket_dest_data_volume": socket_dest_data_volume_extract,
-    "tcp_reset_count": tcp_reset_count_extract
+    "tcp_reset_count": tcp_reset_count_extract,
+    "rej_rst_error_rate": rej_rst_error_rate_extract
 }

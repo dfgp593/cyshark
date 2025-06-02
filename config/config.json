@@ -39,6 +39,10 @@
     "tcp_reset_count": {
       "identifier": 9,
       "enabled": true
+    },
+    "rej_rst_error_rate": {
+      "identifier": 10,
+      "enabled": true
     }
   }
 }
