@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y \
     procps \
     hping3 \
     nmap \
+    goldeneye \
     iputils-ping \
     && rm -rf /var/lib/apt/lists/*
 
