@@ -77,7 +77,7 @@ In both scenarios, the tool relies on two directories that **must be present**:
 - `results/`
 - `config/`
 
-In particular, a valid config file must exist inside the `config/` directory for the tool to run properly. The next section explains the config file in detail.
+In particular, a valid config file must exist inside the `config/` directory for the tool to run properly. The next section explains the config file in detail. The `results/` directory will have the final dataset file as a `.csv` and a `.txt` file containing the start and end timestamps of the attacks ran against the main tool during its execution.
 
 ## Configuration File
 
