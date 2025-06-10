@@ -30,12 +30,10 @@ def tcp_interarrival_time_avg_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_interarrival_time_avg"]
     if len(captured_metrics) < 2:
         return 0.0  # Not enough packets to compute inter-arrival time
-    
     inter_arrival_times = []
     for i in range(1, len(captured_metrics)):
         delta = captured_metrics[i] - captured_metrics[i - 1]
         inter_arrival_times.append(delta)
-
     avg = sum(inter_arrival_times) / len(inter_arrival_times)
     return round(avg, 2)
 
@@ -47,7 +45,6 @@ def src_ip_packet_rate_calc(traffic_metrics):
     ip_counts = defaultdict(int)
     for ip in captured_metrics:
         ip_counts[ip] += 1
-    
     if not ip_counts:  # Handle empty case
         return 0.0
     
@@ -63,10 +60,8 @@ def src_ip_connection_count_calc(traffic_metrics):
     ip_connections = defaultdict(int)
     for ip in captured_metrics:
         ip_connections[ip] += 1
-    
     if not ip_connections:  # Handle empty case
         return 0.0
-    
     connection_counts = list(ip_connections.values())
     avg_rate = sum(connection_counts) / len(connection_counts)
     return round(avg_rate, 2)
@@ -78,12 +73,10 @@ def unique_dst_ports_calc(traffic_metrics):
     dport_by_src = defaultdict(set)
     for ip, dport in captured_metrics:
         dport_by_src[ip].add(dport)
-    
     if not dport_by_src:  # Handle empty case
         return 0
-    
     num_dst_port = {k: len(v) for k, v in dport_by_src.items()}
-    return dumps(num_dst_port, separators=("-", ":"))
+    return dumps(num_dst_port, separators=("-", "/"))
 
 def unique_dst_ips_calc(traffic_metrics):
     captured_metrics = traffic_metrics["unique_dst_ips"]
@@ -92,24 +85,19 @@ def unique_dst_ips_calc(traffic_metrics):
     dst_ip_by_src = defaultdict(set)
     for src_ip, dst_ip in captured_metrics:
         dst_ip_by_src[src_ip].add(dst_ip)
-    
     if not dst_ip_by_src:  # Handle empty case
         return 0
-    
     num_dst_ip = {k: len(v) for k, v in dst_ip_by_src.items()}
-    return dumps(num_dst_ip, separators=("-", ":"))
+    return dumps(num_dst_ip, separators=("-", "/"))
 
 def socket_dest_data_volume_calc(traffic_metrics):
     captured_metrics = traffic_metrics["socket_dest_data_volume"]
-
     socket_volumes = defaultdict(int)
     for dst_ip, port, size in captured_metrics:
-        socket_volumes[dst_ip + ":" + str(port)] += size
-
+        socket_volumes[dst_ip + "/" + str(port)] += size
     if not socket_volumes:  # Handle empty case
         return 0
-
-    return dumps(socket_volumes, separators=("-", ":"))
+    return dumps(socket_volumes, separators=("-", "/"))
 
 def tcp_reset_count_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_reset_count"]

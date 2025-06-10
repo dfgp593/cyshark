@@ -1,13 +1,24 @@
 from scapy.all import TCP, UDP, IP, Raw
+from scapy.layers.inet6 import IPv6
 
 attack_intervals = []
+
+def get_ip(packet, type):
+    if packet.haslayer(IP):
+        if type == 'src':
+            return packet[IP].src
+        return packet[IP].dst
+    elif packet.haslayer(IPv6):
+        if type == 'src':
+            return packet[IPv6].src
+        return packet[IPv6].dst
+    return None
 
 def attack_marker_extract(packet):
     global attack_intervals
     if packet.haslayer(TCP) and packet[TCP].dport == 9999:
         marker_value = packet[TCP].seq
         timestamp = packet.time
-        
         if marker_value == 0x4D41524B:  # "MARK"
             attack_intervals.append({"start": timestamp, "end": None})
         elif marker_value == 0x454E444D:  # "ENDM"
@@ -36,28 +47,34 @@ def tcp_interarrival_time_avg_extract(packet, traffic_metrics):
         traffic_metrics["tcp_interarrival_time_avg"].append(packet.time)
 
 def src_ip_packet_rate_extract(packet, traffic_metrics):
-    if packet.haslayer(IP):
-        traffic_metrics["src_ip_packet_rate"].append(packet[IP].src)
+    src_ip = get_ip(packet, 'src')
+    if src_ip:
+        traffic_metrics["src_ip_packet_rate"].append(src_ip)
 
 def src_ip_connection_count_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) and packet[TCP].flags & 0x02:  # Check packets initiating a TCP connection
-        if packet.haslayer(IP):
-            traffic_metrics["src_ip_connection_count"].append(packet[IP].src)
+        src_ip = get_ip(packet, 'src')
+        if src_ip:
+            traffic_metrics["src_ip_connection_count"].append(src_ip)
 
 def unique_dst_ports_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) or packet.haslayer(UDP):
-        if packet.haslayer(IP):
+        src_ip = get_ip(packet, 'src')
+        if src_ip:
             port_num = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
-            traffic_metrics["unique_dst_ports"].append((packet[IP].src, port_num))
+            traffic_metrics["unique_dst_ports"].append((src_ip, port_num))
 
 def unique_dst_ips_extract(packet, traffic_metrics):
-    if packet.haslayer(IP):
-        traffic_metrics["unique_dst_ips"].append((packet[IP].src, packet[IP].dst))
+    src_ip = get_ip(packet, 'src')
+    dst_ip = get_ip(packet, 'dst')
+    if src_ip and dst_ip:
+        traffic_metrics["unique_dst_ips"].append((src_ip, dst_ip))
 
 def socket_dest_data_volume_extract(packet, traffic_metrics):
-    if (packet.haslayer(TCP) or packet.haslayer(UDP)) and packet.haslayer(Raw):
+    dst_ip = get_ip(packet, 'dst')
+    if dst_ip and (packet.haslayer(TCP) or packet.haslayer(UDP)) and packet.haslayer(Raw):
         port = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
-        traffic_metrics["socket_dest_data_volume"].append((packet[IP].dst, port, len(packet[Raw])))
+        traffic_metrics["socket_dest_data_volume"].append((dst_ip, port, len(packet[Raw])))
 
 def tcp_reset_count_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) and packet[TCP].flags & 0x04:  # Check if the RST flag is set
