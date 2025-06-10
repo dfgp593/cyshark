@@ -75,6 +75,13 @@ def data_volume(victim_ip, duration):
     print("Attack complete")
     return start_time, end_time
 
+attack_functions = {
+    "syn_flood": syn_flood,
+    "udp_flood": udp_flood,
+    "port_scan": port_scan,
+    "data_volume": data_volume,
+}
+
 if __name__ == "__main__":
     from argparse import ArgumentParser
     parser = ArgumentParser(description="Simulate a network attack")
@@ -83,15 +90,9 @@ if __name__ == "__main__":
     parser.add_argument("--duration", type=int, default=60, help="Duration of the attack in seconds (default: 60)")
     args = parser.parse_args()
     try:
-        if args.type == "syn_flood":
-            start, end = syn_flood(args.victim_ip, args.duration)
-        elif args.type == "udp_flood":
-            start, end = udp_flood(args.victim_ip, args.duration)
-        elif args.type == "port_scan":
-            start, end = port_scan(args.victim_ip, args.duration)
-        elif args.type == "data_volume":
-            start, end = data_volume(args.victim_ip, args.duration)
-        print("Attack started at: ", start)
-        print("Attack ended at: ", end)
+        attack_fn = attack_functions.get(args.type)
+        start, end = attack_fn(args.victim_ip, args.duration)
+        print("Attack started at:", start)
+        print("Attack ended at:", end)
     except Exception as e:
         print("Error while running attack simulation: " + str(e))
