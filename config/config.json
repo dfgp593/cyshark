@@ -2,7 +2,6 @@
   "sniff_network_interface": "wlp2s0",
   "sniff_window_seconds": 10,
   "csv_results_filename": "./results/traffic_metrics.csv",
-  "malicious_threshold_activation": "any",
   "extracted_features": {
     "tcp_syn_count": {
       "identifier": 1,

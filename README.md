@@ -4,11 +4,11 @@ Cyshark is a tool that captures (sniffs) network traffic (similar to Wireshark) 
 
 ## Getting Started
 
-There are two methods to run the application:
+There are two methods to run Cyshark:
 
 ### Using a Python Environment
 
-This is the native method for running the application and is also recommended for development purposes.
+This is the native method for running the tool and is also recommended for development purposes.
 
 **Prerequisites**
 
@@ -35,7 +35,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-4. Run the application from the root folder of the project:
+4. Run the tool from the root folder of the project:
 
 ```bash
 sudo $(which python) src/main.py
@@ -49,7 +49,7 @@ deactivate
 
 ### Using Docker
 
-The application is already dockerized and ready for immediate building and deployment using Docker.
+The tool is already dockerized and ready for immediate building and deployment using Docker.
 
 > [!NOTE] 
 > You may need sudo permissions to run thess commands.
@@ -66,33 +66,29 @@ The application is already dockerized and ready for immediate building and deplo
 docker compose build
 ```
 
-2. Run the application:
+2. Run the tool:
 
 ```bash
 docker compose up
 ```
 
-In both scenarios, the application relies on two directories that **must be present**:
+In both scenarios, the tool relies on two directories that **must be present**:
 
 - `results/`
 - `config/`
 
-In particular, a valid config file must exist inside the `config/` directory for the application to run properly. The next section explains the config file in detail.
+In particular, a valid config file must exist inside the `config/` directory for the tool to run properly. The next section explains the config file in detail.
 
 ## Configuration File
 
-The configuration file is an editable `.json` file that defines all the input parameters required for the application to function correctly. Below is a description of each supported configuration field:
+The configuration file is an editable `config.json` file that defines all the input parameters required for the tool to function correctly. Below is a description of each supported configuration field:
 
-1. `sniff_network_interface`: The OS-recognized network interface on the system where the tool is running and from which traffic will be captured.
-2. `sniff_window_seconds`: The time window (in seconds) during which traffic is captured and predefined features are calculated.
+1. `sniff_network_interface`: The OS-recognized network interface name on the system where the tool is running and from which traffic will be captured.
+2. `sniff_window_seconds`: The time window (in seconds) during which traffic is captured and predefined features are calculated. Each record of the results file corresponds to the set of network features extracted during this time window.
 3. `csv_results_filename`: The name of the `.csv` file where the results will be stored. This file serves as persistent storage for the extracted features and their assigned tags.
-4. `malicious_threshold_activation`: The strategy used to determine if the analyzed traffic is malicious. It can be:
-   - `any`: If any feature exceeds its threshold, the traffic is labeled as malicious.
-   - `all`: All features must exceed their thresholds for the traffic to be considered malicious.
-5. `extracted_features`: A dictionary where each key is the name of a feature. Each feature contains:
-   - `identifier`: Unique identifier number within the extracted features list
-   - `enabled`: Boolean to enable/disable the feature.
-   - `malicious_threshold`: A numeric threshold above which the feature is considered to indicate malicious behavior.
+4. `extracted_features`: A dictionary where each key is the name of a network feature. Each feature contains:
+   - `identifier`: Unique identifier number within the extracted features dictionary.
+   - `enabled`: Boolean to enable/disable the extraction of the feature.
 
 ## Extracted Features
 
@@ -125,6 +121,9 @@ These features are predefined metrics that help the tool determine whether netwo
 9. `tcp_reset_count`: The number of packets with the `TCP RST` flag set.  
    **Applicable only to TCP-layer packets.**
 
+> [!NOTE] 
+> If new features are to be included, make sure to add the corresponding functionality in the `extract.py` and `calculate.py` files and update this README accordingly.
+
 ## Attack Simulator Script
 
 The project includes an attack simulation script designed to generate controlled malicious traffic patterns that Cyshark can detect. This script serves two key purposes:
@@ -136,7 +135,7 @@ This script was created to be scalable, multiple attack types can be ran but the
 
 ### How It Works
 
-The script uses specially crafted TCP marker packets (sent before and after attacks) that Cyshark recognizes:
+The script uses specially crafted `TCP` marker packets (sent before and after attacks) that Cyshark recognizes:
 
 - Start Marker: Sent when attack begins (`flags="E"`, `seq=0x4D41524B` ["MARK"])
 - End Marker: Sent when attack completes (`flags="E"`, `seq=0x454E444D` ["ENDM"])
@@ -154,27 +153,27 @@ sudo $(which python) src/attack_simulator.py <victim_ip> [options]
 ```
 
 - Required Arguments:
-   - **victim_ip** - it is the target IP address
+   - **victim_ip** - it is the target IP address. **Be careful to use an IP under your domain and control**.
 
 - Optional Arguments:
-   - **type** - it is the attack type which can be. Default is "syn_flood"
-   - **duration**	- attack duration in seconds. Default is "60"
+   - **type** - it is the attack type which can be. Default is `syn_flood`. Check for the full list of available types in the `attack_functions` variable of the `attack_simulator.py` file.
+   - **duration**	- attack duration in seconds. Default is `60`.
 
 #### Method 2: Docker Execution
 
 1. Build the attack simulator image:
 
 ```bash
-docker build -f attack_simulator.Dockerfile -t cyshark-attacker .
+docker build -f attack_simulator.Dockerfile -t attack-simulator .
 ```
 
-2. Run the simulation:
+2. Run the simulator:
 
 ```bash
 docker run --rm \
   --cap-add=NET_ADMIN \
   --network host \
-  cyshark-attacker \
+  attack-simulator \
   <victim_ip> [options]
 ```
 
