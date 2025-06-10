@@ -1,7 +1,10 @@
 from scapy.all import AsyncSniffer
 from threading import Lock
 from time import sleep
-from lib.extract import EXTRACT_FUNCTIONS, attack_marker_extract
+from json import dump
+from sys import exit
+from signal import signal, SIGTERM, SIGINT
+from lib.extract import EXTRACT_FUNCTIONS, attack_marker_extract, attack_intervals
 from lib.calculate import CALCULATION_FUNCTIONS
 from lib.file_tools import init_csv_file, append_window_results_csv
 from lib.config import CONFIG
@@ -60,21 +63,27 @@ def process_metrics_window():
     output_tag = append_window_results_csv(csv_results_filename, results_current_w, sniff_window_seconds)
     print("Results of the window:", results_current_w, output_tag)
 
+def handle_exit(sig, frame):
+    print("\n[*] Caught signal, stopping packet capture...")
+    if sniffer and sniffer.running:
+        sniffer.stop()
+    try:
+        with open("results/attacks_registry.txt", "w") as f:
+            dump(attack_intervals, f, indent=4)
+    except Exception as e:
+        print("Error while saving attacks registry .txt file: " + str(e))
+    exit(0)
+
 # Main function
 if __name__ == "__main__":
+    signal(SIGINT, handle_exit)
+    signal(SIGTERM, handle_exit)
     try:
         init_csv_file(csv_results_filename, extracted_features)
     except Exception as e:
         print("Error while initializing .csv file: " + str(e))
-
     sniffer = capture_traffic(sniff_network_interface)
-    try:
-        while True:
-            sleep(sniff_window_seconds)
-            process_metrics_window()
-    except KeyboardInterrupt:
-        print("\n[*] Stopping the capture of packets...")
-        sniffer.stop()
-    finally:
-        if sniffer.running:
-            sniffer.stop()
+    while True:
+        sleep(sniff_window_seconds)
+        process_metrics_window()
+

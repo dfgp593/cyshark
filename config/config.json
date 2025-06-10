@@ -1,5 +1,5 @@
 {
-  "sniff_network_interface": "wlp2s0",
+  "sniff_network_interface": "enp1s0",
   "sniff_window_seconds": 10,
   "csv_results_filename": "./results/traffic_metrics.csv",
   "extracted_features": {
