@@ -179,3 +179,6 @@ docker run --rm \
 
 > [!NOTE] 
 > These commands require elevated privileges (sudo or --cap-add=NET_ADMIN) to craft raw network packets.
+
+> [!WARNING] 
+> When testing Cyshark, make sure the main tool and the attack script use different network interfaces (physical or virtualized). Running the two parts from the same host could lead to inconsistencies in detecting the attack start/end markers.
