@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 from os import system
 from time import sleep
 from ipaddress import ip_address
+from subprocess import Popen
 
 def send_marker(marker_type, victim_ip):
     try:
@@ -54,8 +55,13 @@ def port_scan(victim_ip, duration):
     start_time = datetime.now(timezone.utc)
     end_time_target = start_time + timedelta(seconds=duration)
     while datetime.now(timezone.utc) < end_time_target:
-        system(f"nmap -p 1-65535 {victim_ip} -Pn --max-retries 0")
-        system("pkill nmap")
+        proc = Popen(
+            ["nmap", "-p", "1-65535", victim_ip, "-Pn", "--max-retries", "0"]
+        )
+        while proc.poll() is None and datetime.now(timezone.utc) < end_time_target:
+            sleep(1)
+        if proc.poll() is None:
+            proc.terminate()
     sleep(2)
     send_marker("end", victim_ip)
     end_time = datetime.now(timezone.utc).isoformat()
