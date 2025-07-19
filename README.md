@@ -133,7 +133,7 @@ The project includes an attack simulation script designed to generate controlled
 
 This script was created to be scalable, multiple attack types can be ran but the corresponding logic has to be added. The logic is added using python code but underneath it calls `shell` commands. Make sure to install the necessary pacakges in your OS or in the `attack_simulator.Dockerfile` to be able to use those commands.
 
-### How It Works
+### How It Works?
 
 The script uses specially crafted `TCP` marker packets (sent before and after attacks) that Cyshark recognizes:
 
@@ -182,3 +182,25 @@ docker run --rm \
 
 > [!WARNING] 
 > When testing Cyshark, make sure the main tool and the attack script use different network interfaces (physical or virtualized). Running the two parts from the same host could lead to inconsistencies in detecting the attack start/end markers.
+
+## Contributions
+
+Thank you for your interest in contributing to Cyshark!
+
+If you want to contribute to the project you can do it by on of the following ways:
+
+1. **Report issues or suggestions**
+   Open a new [Issue](https://github.com/dfgp593/cyshark/issues) and describe tha issue or the idea for improvement in a clear way. This can also include steps to reporduce the behavior if it applies.
+
+2. **Send a Pull Request**
+   - Fork the repository.
+   - Create a new branch with a descriptive name:
+      `git checkout -b feature/new-feature`
+   - Make sure to follow the code conventions and to pass all the tests.
+   - Send a Pull Request with a description of the changes done.
+
+3. **Discuss new ideas or improvements**
+   USe the [Discussions](https://github.com/tu-usuario/cyshark/discussions) section of the repository to propose changes or to ask questions.
+
+> [!NOTE] 
+> Before sending important changes, it is advised to review the [CONTRIBUTING.md](CONTRIBUTING.md) file for additional details of the workflow, commits format and revision process.
