@@ -187,10 +187,10 @@ docker run --rm \
 
 Thank you for your interest in contributing to Cyshark!
 
-If you want to contribute to the project you can do it by on of the following ways:
+If you want to contribute to the project you can do it by one of the following ways:
 
 1. **Report issues or suggestions**
-   Open a new [Issue](https://github.com/dfgp593/cyshark/issues) and describe tha issue or the idea for improvement in a clear way. This can also include steps to reporduce the behavior if it applies.
+   Open a new [Issue](https://github.com/dfgp593/cyshark/issues) and describe the issue or the idea for improvement in a clear way. This can also include steps to reproduce the behavior if it applies.
 
 2. **Send a Pull Request**
    - Fork the repository.
@@ -203,4 +203,4 @@ If you want to contribute to the project you can do it by on of the following wa
    USe the [Discussions](https://github.com/tu-usuario/cyshark/discussions) section of the repository to propose changes or to ask questions.
 
 > [!NOTE] 
-> Before sending important changes, it is advised to review the [CONTRIBUTING.md](CONTRIBUTING.md) file for additional details of the workflow, commits format and revision process.
+> Before sending important changes, it is recommended to review the [CONTRIBUTING.md](CONTRIBUTING.md) file for additional details of the workflow, commits format and revision process.
