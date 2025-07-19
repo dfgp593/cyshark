@@ -203,4 +203,8 @@ If you want to contribute to the project you can do it by one of the following w
    USe the [Discussions](https://github.com/tu-usuario/cyshark/discussions) section of the repository to propose changes or to ask questions.
 
 > [!NOTE] 
-> Before sending important changes, it is recommended to review the [CONTRIBUTING.md](CONTRIBUTING.md) file for additional details of the workflow, commits format and revision process.
+> Before sending important changes, it is recommended to review the [CONTRIBUTING.md](CONTRIBUTING.md) file for additional details of the workflow and commits format.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
