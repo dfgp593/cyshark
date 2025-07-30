@@ -17,7 +17,7 @@ def get_ip(packet, type):
 
 
 def attack_marker_extract(packet):
-    global attack_intervals
+    global attack_intervals  # noqa: F824
     if packet.haslayer(TCP) and packet[TCP].dport == 9999:
         marker_value = packet[TCP].seq
         timestamp = packet.time
