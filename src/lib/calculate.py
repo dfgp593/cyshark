@@ -24,7 +24,7 @@ def tcp_ack_ratio_calc(traffic_metrics):
             syn_counter += 1
         elif item == 2:
             ack_counter += 1
-    if syn_counter == 0:    # Conflict with division by zero
+    if syn_counter == 0:  # Conflict with division by zero
         return 0.0
     return round((ack_counter / syn_counter), 2)
 
@@ -53,7 +53,7 @@ def src_ip_packet_rate_calc(traffic_metrics):
         return 0.0
 
     # Calculate IP rate and store into an array
-    rates = [count/window_duration for ip, count in ip_counts.items()]
+    rates = [count / window_duration for ip, count in ip_counts.items()]
     avg_rate = sum(rates) / len(rates)
     return round(avg_rate, 2)
 
@@ -128,7 +128,7 @@ def rej_rst_error_rate_calc(traffic_metrics):
             syn_count += 1
     if syn_count == 0:  # Handle division by zero
         return 0.0
-    return round(rst_rej_count/syn_count, 2)
+    return round(rst_rej_count / syn_count, 2)
 
 
 CALCULATION_FUNCTIONS = {
@@ -141,5 +141,5 @@ CALCULATION_FUNCTIONS = {
     "unique_dst_ips": unique_dst_ips_calc,
     "socket_dest_data_volume": socket_dest_data_volume_calc,
     "tcp_reset_count": tcp_reset_count_calc,
-    "rej_rst_error_rate": rej_rst_error_rate_calc
+    "rej_rst_error_rate": rej_rst_error_rate_calc,
 }

@@ -4,8 +4,7 @@ from time import sleep
 from json import dump
 from sys import exit
 from signal import signal, SIGTERM, SIGINT
-from lib.extract import EXTRACT_FUNCTIONS, attack_marker_extract, \
-    attack_intervals
+from lib.extract import EXTRACT_FUNCTIONS, attack_marker_extract, attack_intervals
 from lib.calculate import CALCULATION_FUNCTIONS
 from lib.file_tools import init_csv_file, append_window_results_csv
 from lib.config import CONFIG
@@ -18,8 +17,9 @@ csv_results_filename = CONFIG["csv_results_filename"]
 
 # Global variables
 traffic_metrics_lock = Lock()
-traffic_metrics = {key: [] for key, value in extracted_features.items()
-                   if value["enabled"]}
+traffic_metrics = {
+    key: [] for key, value in extracted_features.items() if value["enabled"]
+}
 features_extract_func = [
     EXTRACT_FUNCTIONS[key]
     for key, value in extracted_features.items()
@@ -65,9 +65,9 @@ def process_metrics_window():
         results_current_w.append(calc_func(current_metrics))
 
     # Appending current window results to .csv (tagging is also applied)
-    output_tag = append_window_results_csv(csv_results_filename,
-                                           results_current_w,
-                                           sniff_window_seconds)
+    output_tag = append_window_results_csv(
+        csv_results_filename, results_current_w, sniff_window_seconds
+    )
     print("Results of the window:", results_current_w, output_tag)
 
 

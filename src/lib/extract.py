@@ -6,11 +6,11 @@ attack_intervals = []
 
 def get_ip(packet, type):
     if packet.haslayer(IP):
-        if type == 'src':
+        if type == "src":
             return packet[IP].src
         return packet[IP].dst
     elif packet.haslayer(IPv6):
-        if type == 'src':
+        if type == "src":
             return packet[IPv6].src
         return packet[IPv6].dst
     return None
@@ -53,7 +53,7 @@ def tcp_interarrival_time_avg_extract(packet, traffic_metrics):
 
 
 def src_ip_packet_rate_extract(packet, traffic_metrics):
-    src_ip = get_ip(packet, 'src')
+    src_ip = get_ip(packet, "src")
     if src_ip:
         traffic_metrics["src_ip_packet_rate"].append(src_ip)
 
@@ -61,34 +61,37 @@ def src_ip_packet_rate_extract(packet, traffic_metrics):
 def src_ip_connection_count_extract(packet, traffic_metrics):
     # Check packets initiating a TCP connection
     if packet.haslayer(TCP) and packet[TCP].flags & 0x02:
-        src_ip = get_ip(packet, 'src')
+        src_ip = get_ip(packet, "src")
         if src_ip:
             traffic_metrics["src_ip_connection_count"].append(src_ip)
 
 
 def unique_dst_ports_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) or packet.haslayer(UDP):
-        src_ip = get_ip(packet, 'src')
+        src_ip = get_ip(packet, "src")
         if src_ip:
-            port_num = packet[TCP].dport if packet.haslayer(TCP) \
-                else packet[UDP].dport
+            port_num = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
             traffic_metrics["unique_dst_ports"].append((src_ip, port_num))
 
 
 def unique_dst_ips_extract(packet, traffic_metrics):
-    src_ip = get_ip(packet, 'src')
-    dst_ip = get_ip(packet, 'dst')
+    src_ip = get_ip(packet, "src")
+    dst_ip = get_ip(packet, "dst")
     if src_ip and dst_ip:
         traffic_metrics["unique_dst_ips"].append((src_ip, dst_ip))
 
 
 def socket_dest_data_volume_extract(packet, traffic_metrics):
-    dst_ip = get_ip(packet, 'dst')
-    if dst_ip and (packet.haslayer(TCP) or packet.haslayer(UDP)) \
-            and packet.haslayer(Raw):
+    dst_ip = get_ip(packet, "dst")
+    if (
+        dst_ip
+        and (packet.haslayer(TCP) or packet.haslayer(UDP))
+        and packet.haslayer(Raw)
+    ):
         port = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
-        traffic_metrics["socket_dest_data_volume"].append((dst_ip, port,
-                                                           len(packet[Raw])))
+        traffic_metrics["socket_dest_data_volume"].append(
+            (dst_ip, port, len(packet[Raw]))
+        )
 
 
 def tcp_reset_count_extract(packet, traffic_metrics):
@@ -116,5 +119,5 @@ EXTRACT_FUNCTIONS = {
     "unique_dst_ips": unique_dst_ips_extract,
     "socket_dest_data_volume": socket_dest_data_volume_extract,
     "tcp_reset_count": tcp_reset_count_extract,
-    "rej_rst_error_rate": rej_rst_error_rate_extract
+    "rej_rst_error_rate": rej_rst_error_rate_extract,
 }
