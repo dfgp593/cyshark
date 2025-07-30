@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 
 # Install utilities required by the attack simulator script
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     procps \
     hping3 \
     nmap \

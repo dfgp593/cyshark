@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     tcpdump \
     libcap2-bin \
     libpcap-dev \
@@ -13,12 +13,10 @@ COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy basecode from src only
-RUN mkdir -p /app/src
-COPY src/ /app/src
-RUN mkdir -p /app/config /app/results 
+RUN mkdir -p /app/src /app/config /app/results
+COPY src/ /app/src/
 
 # Sniffing permissions
-RUN PYTHON_PATH=$(readlink -f $(which python3)) && \
-    setcap cap_net_raw,cap_net_admin+eip ${PYTHON_PATH}
+RUN setcap cap_net_raw,cap_net_admin+eip "$(readlink -f "$(command -v python3)")"
 
 CMD ["python", "-u", "src/main.py"]
