@@ -2,6 +2,7 @@ from collections import defaultdict
 from lib.config import CONFIG
 from json import dumps
 
+
 def tcp_syn_count_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_syn_count"]
     counter = 0
@@ -9,6 +10,7 @@ def tcp_syn_count_calc(traffic_metrics):
         if item:
             counter += 1
     return counter
+
 
 def tcp_ack_ratio_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_ack_ratio"]
@@ -26,6 +28,7 @@ def tcp_ack_ratio_calc(traffic_metrics):
         return 0.0
     return round((ack_counter / syn_counter), 2)
 
+
 def tcp_interarrival_time_avg_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_interarrival_time_avg"]
     if len(captured_metrics) < 2:
@@ -37,6 +40,7 @@ def tcp_interarrival_time_avg_calc(traffic_metrics):
     avg = sum(inter_arrival_times) / len(inter_arrival_times)
     return round(avg, 2)
 
+
 def src_ip_packet_rate_calc(traffic_metrics):
     captured_metrics = traffic_metrics["src_ip_packet_rate"]
     window_duration = CONFIG["sniff_window_seconds"]
@@ -47,15 +51,16 @@ def src_ip_packet_rate_calc(traffic_metrics):
         ip_counts[ip] += 1
     if not ip_counts:  # Handle empty case
         return 0.0
-    
+
     # Calculate IP rate and store into an array
     rates = [count/window_duration for ip, count in ip_counts.items()]
     avg_rate = sum(rates) / len(rates)
     return round(avg_rate, 2)
 
+
 def src_ip_connection_count_calc(traffic_metrics):
     captured_metrics = traffic_metrics["src_ip_connection_count"]
-    
+
     # Count connections by IP
     ip_connections = defaultdict(int)
     for ip in captured_metrics:
@@ -65,6 +70,7 @@ def src_ip_connection_count_calc(traffic_metrics):
     connection_counts = list(ip_connections.values())
     avg_rate = sum(connection_counts) / len(connection_counts)
     return round(avg_rate, 2)
+
 
 def unique_dst_ports_calc(traffic_metrics):
     captured_metrics = traffic_metrics["unique_dst_ports"]
@@ -78,6 +84,7 @@ def unique_dst_ports_calc(traffic_metrics):
     num_dst_port = {k: len(v) for k, v in dport_by_src.items()}
     return dumps(num_dst_port, separators=("-", "/"))
 
+
 def unique_dst_ips_calc(traffic_metrics):
     captured_metrics = traffic_metrics["unique_dst_ips"]
 
@@ -90,6 +97,7 @@ def unique_dst_ips_calc(traffic_metrics):
     num_dst_ip = {k: len(v) for k, v in dst_ip_by_src.items()}
     return dumps(num_dst_ip, separators=("-", "/"))
 
+
 def socket_dest_data_volume_calc(traffic_metrics):
     captured_metrics = traffic_metrics["socket_dest_data_volume"]
     socket_volumes = defaultdict(int)
@@ -99,6 +107,7 @@ def socket_dest_data_volume_calc(traffic_metrics):
         return 0
     return dumps(socket_volumes, separators=("-", "/"))
 
+
 def tcp_reset_count_calc(traffic_metrics):
     captured_metrics = traffic_metrics["tcp_reset_count"]
     counter = 0
@@ -106,6 +115,7 @@ def tcp_reset_count_calc(traffic_metrics):
         if item:
             counter += 1
     return counter
+
 
 def rej_rst_error_rate_calc(traffic_metrics):
     captured_metrics = traffic_metrics["rej_rst_error_rate"]
@@ -119,6 +129,7 @@ def rej_rst_error_rate_calc(traffic_metrics):
     if syn_count == 0:  # Handle division by zero
         return 0.0
     return round(rst_rej_count/syn_count, 2)
+
 
 CALCULATION_FUNCTIONS = {
     "tcp_syn_count": tcp_syn_count_calc,
