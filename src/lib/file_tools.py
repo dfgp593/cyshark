@@ -8,7 +8,7 @@ def init_csv_file(filename, extracted_features):
         csv_writer = writer(csvfile)
         header = (
             ["timestamp"]
-            + [key for key, value in extracted_features.items() if value["enabled"]]
+            + [k for k, v in extracted_features.items() if v["enabled"]]
             + ["is_malicious"]
         )
         csv_writer.writerow(header)

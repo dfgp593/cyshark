@@ -4,7 +4,8 @@ from time import sleep
 from json import dump
 from sys import exit
 from signal import signal, SIGTERM, SIGINT
-from lib.extract import EXTRACT_FUNCTIONS, attack_marker_extract, attack_intervals
+from lib.extract import EXTRACT_FUNCTIONS, attack_marker_extract, \
+    attack_intervals  # fmt: skip
 from lib.calculate import CALCULATION_FUNCTIONS
 from lib.file_tools import init_csv_file, append_window_results_csv
 from lib.config import CONFIG

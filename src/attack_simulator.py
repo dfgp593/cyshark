@@ -20,7 +20,7 @@ def send_marker(marker_type, victim_ip):
     marker_packet = ip_layer / TCP(
         dport=9999,  # Special port for markers
         flags="E",  # Flags ECN-Echo (not common)
-        seq=0x4D41524B if marker_type == "start" else 0x454E444D,  # "MARK" o "ENDM"
+        seq=0x4D41524B if marker_type == "start" else 0x454E444D,
     )
     send(marker_packet, verbose=0)
 
@@ -58,9 +58,12 @@ def port_scan(victim_ip, duration):
     print("Launching Port Scanning...")
     start_time = datetime.now(timezone.utc)
     end_time_target = start_time + timedelta(seconds=duration)
+    nmap_cmd = ["nmap", "-p", "1-65535", victim_ip,
+                "-Pn", "--max-retries", "0"]  # fmt: skip
     while datetime.now(timezone.utc) < end_time_target:
-        proc = Popen(["nmap", "-p", "1-65535", victim_ip, "-Pn", "--max-retries", "0"])
-        while proc.poll() is None and datetime.now(timezone.utc) < end_time_target:
+        proc = Popen(nmap_cmd)
+        current_dt = datetime.now(timezone.utc)
+        while proc.poll() is None and current_dt < end_time_target:
             sleep(1)
         if proc.poll() is None:
             proc.terminate()

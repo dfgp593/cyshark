@@ -70,7 +70,8 @@ def unique_dst_ports_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) or packet.haslayer(UDP):
         src_ip = get_ip(packet, "src")
         if src_ip:
-            port_num = packet[TCP].dport if packet.haslayer(TCP) else packet[UDP].dport
+            port_num = packet[TCP].dport if packet.haslayer(TCP) \
+                else packet[UDP].dport  # fmt: skip
             traffic_metrics["unique_dst_ports"].append((src_ip, port_num))
 
 
