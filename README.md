@@ -183,6 +183,25 @@ docker run --rm \
 > [!WARNING] 
 > When testing Cyshark, make sure the main tool and the attack script use different network interfaces (physical or virtualized). Running the two parts from the same host could lead to inconsistencies in detecting the attack start/end markers.
 
+## Linters and formatting
+
+This projects has been set with two linters/formatters that aid programmers on standarizing the format of python files. It's recommended to use these tools in check mode only, and then manually make the suggested changes so you can spot false positives.
+
+1. `flake8` - An essential linter for Python developers looking to maintain high code quality standards.
+
+```bash
+flake8 <directory_u_file>
+```
+
+2. `black` - Helps to enforce a consistent coding style.
+
+```bash
+black <directory_u_file> --diff --color --check
+```
+
+Where `<directory_u_file>` corresponds to the directory containing the files or the file itself you want to analyze.
+
+
 ## Contributions
 
 Thank you for your interest in contributing to Cyshark!
