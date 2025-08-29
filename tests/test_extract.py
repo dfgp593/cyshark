@@ -1,11 +1,16 @@
-import pytest
-from src.lib.extract import get_ip, attack_marker_extract, tcp_syn_count_extract, tcp_ack_ratio_extract
+from src.lib.extract import (
+    get_ip,
+    attack_marker_extract,
+    tcp_syn_count_extract,
+    tcp_ack_ratio_extract,
+)
 from scapy.all import IP, TCP
 from scapy.layers.inet6 import IPv6
 
 
 def test_extract_ip():
     from ipaddress import ip_address
+
     sample_pack_ipv4 = IP(src="127.0.0.1", dst="127.0.0.1") / TCP(dport=9999)
     sample_pack_ipv6 = IPv6(src="::1", dst="::1") / TCP(dport=9999)
 
@@ -31,10 +36,22 @@ def test_attack_marker_extract():
     sample_start_pack_ipv6 = ipv6_layer / start_marker_packet
     sample_end_pack_ipv6 = ipv6_layer / end_marker_packet
 
-    assert attack_marker_extract(sample_start_pack_ipv4) == {"dport": 9999, "marker_value": 0x4D41524B}
-    assert attack_marker_extract(sample_end_pack_ipv4) == {"dport": 9999, "marker_value": 0x454E444D}
-    assert attack_marker_extract(sample_start_pack_ipv6) == {"dport": 9999, "marker_value": 0x4D41524B}
-    assert attack_marker_extract(sample_end_pack_ipv6) == {"dport": 9999, "marker_value": 0x454E444D}
+    assert attack_marker_extract(sample_start_pack_ipv4) == {
+        "dport": 9999,
+        "marker_value": 0x4D41524B,
+    }
+    assert attack_marker_extract(sample_end_pack_ipv4) == {
+        "dport": 9999,
+        "marker_value": 0x454E444D,
+    }
+    assert attack_marker_extract(sample_start_pack_ipv6) == {
+        "dport": 9999,
+        "marker_value": 0x4D41524B,
+    }
+    assert attack_marker_extract(sample_end_pack_ipv6) == {
+        "dport": 9999,
+        "marker_value": 0x454E444D,
+    }
 
 
 def test_tcp_syn_count_extract():
@@ -46,7 +63,7 @@ def test_tcp_syn_count_extract():
     packet_nset = ip_layer / tcp_layer_nset
 
     assert tcp_syn_count_extract(packet_set, traffic_metrics_test)
-    assert tcp_syn_count_extract(packet_nset, traffic_metrics_test) == None
+    assert tcp_syn_count_extract(packet_nset, traffic_metrics_test) is None
 
 
 def test_tcp_ack_ratio_extract():
