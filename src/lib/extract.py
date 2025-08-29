@@ -23,14 +23,17 @@ def attack_marker_extract(packet):
         timestamp = packet.time
         if marker_value == 0x4D41524B:  # "MARK"
             attack_intervals.append({"start": timestamp, "end": None})
+            return {"dport": packet[TCP].dport, "marker_value": marker_value}
         elif marker_value == 0x454E444D:  # "ENDM"
             if attack_intervals and attack_intervals[-1]["end"] is None:
                 attack_intervals[-1]["end"] = timestamp
+            return {"dport": packet[TCP].dport, "marker_value": marker_value}
 
 
 def tcp_syn_count_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) and packet[TCP].flags & 0x02:  # Check set SYN flag
         traffic_metrics["tcp_syn_count"].append(True)
+        return True
 
 
 def tcp_ack_ratio_extract(packet, traffic_metrics):
@@ -39,12 +42,16 @@ def tcp_ack_ratio_extract(packet, traffic_metrics):
         syn_flag = packet[TCP].flags & 0x02 != 0  # Check set SYN flag
         if syn_flag and ack_flag:
             traffic_metrics["tcp_ack_ratio"].append(0)
+            return 0
         elif syn_flag and not ack_flag:
             traffic_metrics["tcp_ack_ratio"].append(1)
+            return 1
         elif not syn_flag and ack_flag:
             traffic_metrics["tcp_ack_ratio"].append(2)
+            return 2
         else:
             traffic_metrics["tcp_ack_ratio"].append(3)
+            return 3
 
 
 def tcp_interarrival_time_avg_extract(packet, traffic_metrics):

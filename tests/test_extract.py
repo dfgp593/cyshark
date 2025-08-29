@@ -1,0 +1,67 @@
+import pytest
+from src.lib.extract import get_ip, attack_marker_extract, tcp_syn_count_extract, tcp_ack_ratio_extract
+from scapy.all import IP, TCP
+from scapy.layers.inet6 import IPv6
+
+
+def test_extract_ip():
+    from ipaddress import ip_address
+    sample_pack_ipv4 = IP(src="127.0.0.1", dst="127.0.0.1") / TCP(dport=9999)
+    sample_pack_ipv6 = IPv6(src="::1", dst="::1") / TCP(dport=9999)
+
+    src_ipv4 = get_ip(sample_pack_ipv4, "src")
+    dst_ipv4 = get_ip(sample_pack_ipv4, "dst")
+    src_ipv6 = get_ip(sample_pack_ipv6, "src")
+    dst_ipv6 = get_ip(sample_pack_ipv6, "dst")
+
+    assert ip_address(src_ipv4)
+    assert ip_address(dst_ipv4)
+    assert ip_address(src_ipv6)
+    assert ip_address(dst_ipv6)
+
+
+def test_attack_marker_extract():
+    ipv6_layer = IPv6(dst="::1")
+    ipv4_layer = IP(dst="127.0.0.1", tos=0x10)
+    start_marker_packet = TCP(dport=9999, flags="E", seq=0x4D41524B)
+    end_marker_packet = TCP(dport=9999, flags="E", seq=0x454E444D)
+
+    sample_start_pack_ipv4 = ipv4_layer / start_marker_packet
+    sample_end_pack_ipv4 = ipv4_layer / end_marker_packet
+    sample_start_pack_ipv6 = ipv6_layer / start_marker_packet
+    sample_end_pack_ipv6 = ipv6_layer / end_marker_packet
+
+    assert attack_marker_extract(sample_start_pack_ipv4) == {"dport": 9999, "marker_value": 0x4D41524B}
+    assert attack_marker_extract(sample_end_pack_ipv4) == {"dport": 9999, "marker_value": 0x454E444D}
+    assert attack_marker_extract(sample_start_pack_ipv6) == {"dport": 9999, "marker_value": 0x4D41524B}
+    assert attack_marker_extract(sample_end_pack_ipv6) == {"dport": 9999, "marker_value": 0x454E444D}
+
+
+def test_tcp_syn_count_extract():
+    traffic_metrics_test = {"tcp_syn_count": []}
+    ip_layer = IP(dst="192.168.1.1")
+    tcp_layer_set = TCP(dport=80, flags="S")
+    tcp_layer_nset = TCP(dport=80, flags="")
+    packet_set = ip_layer / tcp_layer_set
+    packet_nset = ip_layer / tcp_layer_nset
+
+    assert tcp_syn_count_extract(packet_set, traffic_metrics_test)
+    assert tcp_syn_count_extract(packet_nset, traffic_metrics_test) == None
+
+
+def test_tcp_ack_ratio_extract():
+    traffic_metrics_test = {"tcp_ack_ratio": []}
+    ip_layer = IP(dst="192.168.1.1")
+    tcp_layer_syn = TCP(dport=80, flags="S")
+    tcp_layer_ack = TCP(dport=80, flags="A")
+    tcp_layer_syn_ack = TCP(dport=80, flags="SA")
+    tcp_layer_nset = TCP(dport=80, flags="")
+    packet_syn = ip_layer / tcp_layer_syn
+    packet_ack = ip_layer / tcp_layer_ack
+    packet_syn_ack = ip_layer / tcp_layer_syn_ack
+    packet_nset = ip_layer / tcp_layer_nset
+
+    assert tcp_ack_ratio_extract(packet_syn, traffic_metrics_test) == 1
+    assert tcp_ack_ratio_extract(packet_ack, traffic_metrics_test) == 2
+    assert tcp_ack_ratio_extract(packet_syn_ack, traffic_metrics_test) == 0
+    assert tcp_ack_ratio_extract(packet_nset, traffic_metrics_test) == 3
