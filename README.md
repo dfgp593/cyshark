@@ -189,22 +189,30 @@ docker run --rm \
 
 ## Linters and formatting
 
-This projects has been set with two linters/formatters that aid programmers on standarizing the format of python files. It's recommended to use these tools in check mode only, and then manually make the suggested changes so you can spot false positives.
+This project is configured with two linters/formatters that help standardize the format of Python files. It is recommended to use these tools in **check mode** only, and then manually apply the suggested changes so you can catch possible false positives.
 
-1. `flake8` - An essential linter for Python developers looking to maintain high code quality standards.
-
-```bash
-flake8 <directory_u_file>
-```
-
-2. `black` - Helps to enforce a consistent coding style.
+1. `flake8` - A widely used linter for maintaining high code quality in Python projects.
 
 ```bash
-black <directory_u_file> --diff --color --check
+flake8 <directory_or_file>
 ```
 
-Where `<directory_u_file>` corresponds to the directory containing the files or the file itself you want to analyze.
+2. `black` - An auto-formatter that enforces a consistent coding style.
 
+```bash
+black <directory_or_file> --diff --color --check
+```
+
+Here, `<directory_or_file>` refers to the directory or file you want to analyze.
+
+## Unit Testing
+
+Unit tests have been written for critical functions in the project using the `pytest` framework. The test files are located in the `tests/` directory and in the `conftest.py` file.
+
+```bash
+pytest tests/
+```
+This will automatically discover and run all test files in the directory.
 
 ## Contributions
 
