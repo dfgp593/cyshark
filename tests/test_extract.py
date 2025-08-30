@@ -7,8 +7,9 @@ from src.lib.extract import (
     src_ip_connection_count_extract,
     unique_dst_ports_extract,
     unique_dst_ips_extract,
+    socket_dest_data_volume_extract,
 )
-from scapy.all import IP, TCP, UDP
+from scapy.all import IP, TCP, UDP, Raw
 from scapy.layers.inet6 import IPv6
 
 
@@ -127,4 +128,22 @@ def test_unique_dst_ips_extract():
     sample_packet = ip_layer / tcp_layer
 
     assert unique_dst_ips_extract(sample_packet, traffic_metrics_test) == (ip_layer.src, ip_layer.dst)
+
+
+def test_socket_dest_data_volume_extract():
+    traffic_metrics_test = {"socket_dest_data_volume": []}
+    ip_layer = IP(dst="192.168.1.1")
+    tcp_layer = TCP(dport=80)
+    udp_layer = UDP(dport=80)
+    data_layer = Raw(load=b"GET")
+    packet_tcp_sraw = ip_layer / tcp_layer
+    packet_udp_sraw = ip_layer / udp_layer
+    packet_tcp = packet_tcp_sraw / data_layer
+    packet_udp = packet_udp_sraw / data_layer
+
+    assert socket_dest_data_volume_extract(packet_tcp_sraw, traffic_metrics_test) is None
+    assert socket_dest_data_volume_extract(packet_udp_sraw, traffic_metrics_test) is None
+    assert socket_dest_data_volume_extract(packet_tcp, traffic_metrics_test) == (ip_layer.dst, tcp_layer.dport, len(data_layer))
+    assert socket_dest_data_volume_extract(packet_udp, traffic_metrics_test) == (ip_layer.dst, tcp_layer.dport, len(data_layer))
+    assert socket_dest_data_volume_extract(ip_layer, traffic_metrics_test) is None
 

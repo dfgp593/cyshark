@@ -104,6 +104,7 @@ def socket_dest_data_volume_extract(packet, traffic_metrics):
         traffic_metrics["socket_dest_data_volume"].append(
             (dst_ip, port, len(packet[Raw]))
         )
+        return (dst_ip, port, len(packet[Raw]))
 
 
 def tcp_reset_count_extract(packet, traffic_metrics):
