@@ -4,6 +4,7 @@ from src.lib.extract import (
     tcp_syn_count_extract,
     tcp_ack_ratio_extract,
     tcp_interarrival_time_avg_extract,
+    src_ip_connection_count_extract,
 )
 from scapy.all import IP, TCP
 from scapy.layers.inet6 import IPv6
@@ -90,3 +91,15 @@ def test_tcp_interarrival_time_avg_extract():
     sample_packet = IP(dst="192.168.1.1") / TCP(dport=80)
 
     assert isinstance(tcp_interarrival_time_avg_extract(sample_packet, traffic_metrics_test), float)
+
+
+def test_src_ip_connection_count_extract():
+    traffic_metrics_test = {"src_ip_connection_count": []}
+    ip_layer = IP(src="192.168.1.1")
+    tcp_layer_set = TCP(dport=80, flags="S")
+    tcp_layer_nset = TCP(dport=80, flags="")
+    packet_set = ip_layer / tcp_layer_set
+    packet_nset = ip_layer / tcp_layer_nset
+
+    assert src_ip_connection_count_extract(packet_set, traffic_metrics_test) == ip_layer.src
+    assert src_ip_connection_count_extract(packet_nset, traffic_metrics_test) is None

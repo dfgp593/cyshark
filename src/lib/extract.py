@@ -72,6 +72,7 @@ def src_ip_connection_count_extract(packet, traffic_metrics):
         src_ip = get_ip(packet, "src")
         if src_ip:
             traffic_metrics["src_ip_connection_count"].append(src_ip)
+            return src_ip
 
 
 def unique_dst_ports_extract(packet, traffic_metrics):
