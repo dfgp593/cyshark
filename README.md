@@ -121,6 +121,10 @@ These features are predefined metrics that help the tool determine whether netwo
 9. `tcp_reset_count`: The number of packets with the `TCP RST` flag set.  
    **Applicable only to TCP-layer packets.**
 
+10. `rej_rst_error_rate`: The rate of connections that are rejected. This is computed as the ratio between the number of TCP segments with the `RST` flag set and the number of TCP segments with the `SYN` flag set.
+   **Applicable only to TCP-layer packets.**
+
+
 > [!NOTE] 
 > If new features are to be included, make sure to add the corresponding functionality in the `extract.py` and `calculate.py` files and update this README accordingly.
 
@@ -182,6 +186,33 @@ docker run --rm \
 
 > [!WARNING] 
 > When testing Cyshark, make sure the main tool and the attack script use different network interfaces (physical or virtualized). Running the two parts from the same host could lead to inconsistencies in detecting the attack start/end markers.
+
+## Linters and formatting
+
+This project is configured with two linters/formatters that help standardize the format of Python files. It is recommended to use these tools in **check mode** only, and then manually apply the suggested changes so you can catch possible false positives.
+
+1. `flake8` - A widely used linter for maintaining high code quality in Python projects.
+
+```bash
+flake8 <directory_or_file>
+```
+
+2. `black` - An auto-formatter that enforces a consistent coding style.
+
+```bash
+black <directory_or_file> --diff --color --check
+```
+
+Here, `<directory_or_file>` refers to the directory or file you want to analyze.
+
+## Unit Testing
+
+Unit tests have been written for critical functions in the project using the `pytest` framework. The test files are located in the `tests/` directory and in the `conftest.py` file.
+
+```bash
+pytest tests/
+```
+This will automatically discover and run all test files in the directory.
 
 ## Contributions
 
