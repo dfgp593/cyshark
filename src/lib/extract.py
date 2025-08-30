@@ -110,6 +110,7 @@ def socket_dest_data_volume_extract(packet, traffic_metrics):
 def tcp_reset_count_extract(packet, traffic_metrics):
     if packet.haslayer(TCP) and packet[TCP].flags & 0x04:  # Check set RST flg
         traffic_metrics["tcp_reset_count"].append(True)
+        return True
 
 
 def rej_rst_error_rate_extract(packet, traffic_metrics):
