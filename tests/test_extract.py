@@ -3,6 +3,7 @@ from src.lib.extract import (
     attack_marker_extract,
     tcp_syn_count_extract,
     tcp_ack_ratio_extract,
+    tcp_interarrival_time_avg_extract,
 )
 from scapy.all import IP, TCP
 from scapy.layers.inet6 import IPv6
@@ -11,7 +12,7 @@ from scapy.layers.inet6 import IPv6
 def test_extract_ip():
     from ipaddress import ip_address
 
-    sample_pack_ipv4 = IP(src="127.0.0.1", dst="127.0.0.1") / TCP(dport=9999)
+    sample_pack_ipv4 = IP(src="192.168.1.1", dst="192.168.1.1") / TCP(dport=9999)
     sample_pack_ipv6 = IPv6(src="::1", dst="::1") / TCP(dport=9999)
 
     src_ipv4 = get_ip(sample_pack_ipv4, "src")
@@ -27,7 +28,7 @@ def test_extract_ip():
 
 def test_attack_marker_extract():
     ipv6_layer = IPv6(dst="::1")
-    ipv4_layer = IP(dst="127.0.0.1", tos=0x10)
+    ipv4_layer = IP(dst="192.168.1.1", tos=0x10)
     start_marker_packet = TCP(dport=9999, flags="E", seq=0x4D41524B)
     end_marker_packet = TCP(dport=9999, flags="E", seq=0x454E444D)
 
@@ -82,3 +83,10 @@ def test_tcp_ack_ratio_extract():
     assert tcp_ack_ratio_extract(packet_ack, traffic_metrics_test) == 2
     assert tcp_ack_ratio_extract(packet_syn_ack, traffic_metrics_test) == 0
     assert tcp_ack_ratio_extract(packet_nset, traffic_metrics_test) == 3
+
+
+def test_tcp_interarrival_time_avg_extract():
+    traffic_metrics_test = {"tcp_interarrival_time_avg": []}
+    sample_packet = IP(dst="192.168.1.1") / TCP(dport=80)
+
+    assert isinstance(tcp_interarrival_time_avg_extract(sample_packet, traffic_metrics_test), float)

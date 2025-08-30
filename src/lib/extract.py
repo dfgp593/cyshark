@@ -57,6 +57,7 @@ def tcp_ack_ratio_extract(packet, traffic_metrics):
 def tcp_interarrival_time_avg_extract(packet, traffic_metrics):
     if packet.haslayer(TCP):
         traffic_metrics["tcp_interarrival_time_avg"].append(packet.time)
+        return packet.time
 
 
 def src_ip_packet_rate_extract(packet, traffic_metrics):
