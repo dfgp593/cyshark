@@ -118,9 +118,11 @@ def rej_rst_error_rate_extract(packet, traffic_metrics):
         # Check RST or REJ special flag are set (conn rst or reject)
         if packet[TCP].flags & 0x04 or packet[TCP].reserved == 0x1:
             traffic_metrics["rej_rst_error_rate"].append(True)
+            return True
         # Check if SYN and not ACK flags are set (conn attempt)
-        if packet[TCP].flags & 0x02 and not packet[TCP].flags & 0x10:
+        elif packet[TCP].flags & 0x02 and not packet[TCP].flags & 0x10:
             traffic_metrics["rej_rst_error_rate"].append(False)
+            return False
 
 
 EXTRACT_FUNCTIONS = {

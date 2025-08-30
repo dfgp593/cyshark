@@ -121,6 +121,10 @@ These features are predefined metrics that help the tool determine whether netwo
 9. `tcp_reset_count`: The number of packets with the `TCP RST` flag set.  
    **Applicable only to TCP-layer packets.**
 
+10. `rej_rst_error_rate`: The rate of connections that are rejected. This is computed as the ratio between the number of TCP segments with the `RST` flag set and the number of TCP segments with the `SYN` flag set.
+   **Applicable only to TCP-layer packets.**
+
+
 > [!NOTE] 
 > If new features are to be included, make sure to add the corresponding functionality in the `extract.py` and `calculate.py` files and update this README accordingly.
 

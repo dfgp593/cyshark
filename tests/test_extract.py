@@ -9,6 +9,7 @@ from src.lib.extract import (
     unique_dst_ips_extract,
     socket_dest_data_volume_extract,
     tcp_reset_count_extract,
+    rej_rst_error_rate_extract,
 )
 from scapy.all import IP, TCP, UDP, Raw
 from scapy.layers.inet6 import IPv6
@@ -160,3 +161,20 @@ def test_tcp_reset_count_extract():
     assert tcp_reset_count_extract(packet_set, traffic_metrics_test)
     assert tcp_reset_count_extract(packet_nset, traffic_metrics_test) is None
 
+
+def test_rej_rst_error_rate_extract():
+    traffic_metrics_test = {"rej_rst_error_rate": []}
+    ip_layer = IP(dst="192.168.1.1")
+    tcp_layer_syn = TCP(dport=80, flags="S")
+    tcp_layer_rst = TCP(dport=80, flags="R")
+    tcp_layer_rej = TCP(dport=80, reserved=1)
+    tcp_layer_nset = TCP(dport=80, flags="")
+    packet_syn = ip_layer / tcp_layer_syn
+    packet_rst = ip_layer / tcp_layer_rst
+    packet_rej = ip_layer / tcp_layer_rej
+    packet_nset = ip_layer / tcp_layer_nset
+
+    assert rej_rst_error_rate_extract(packet_syn, traffic_metrics_test) == False
+    assert rej_rst_error_rate_extract(packet_rst, traffic_metrics_test) == True
+    assert rej_rst_error_rate_extract(packet_rej, traffic_metrics_test) == True
+    assert rej_rst_error_rate_extract(packet_nset, traffic_metrics_test) is None
