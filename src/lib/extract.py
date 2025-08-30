@@ -82,6 +82,7 @@ def unique_dst_ports_extract(packet, traffic_metrics):
             port_num = packet[TCP].dport if packet.haslayer(TCP) \
                 else packet[UDP].dport  # fmt: skip
             traffic_metrics["unique_dst_ports"].append((src_ip, port_num))
+            return (src_ip, port_num)
 
 
 def unique_dst_ips_extract(packet, traffic_metrics):
@@ -89,6 +90,7 @@ def unique_dst_ips_extract(packet, traffic_metrics):
     dst_ip = get_ip(packet, "dst")
     if src_ip and dst_ip:
         traffic_metrics["unique_dst_ips"].append((src_ip, dst_ip))
+        return (src_ip, dst_ip)
 
 
 def socket_dest_data_volume_extract(packet, traffic_metrics):

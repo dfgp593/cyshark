@@ -5,8 +5,10 @@ from src.lib.extract import (
     tcp_ack_ratio_extract,
     tcp_interarrival_time_avg_extract,
     src_ip_connection_count_extract,
+    unique_dst_ports_extract,
+    unique_dst_ips_extract,
 )
-from scapy.all import IP, TCP
+from scapy.all import IP, TCP, UDP
 from scapy.layers.inet6 import IPv6
 
 
@@ -103,3 +105,26 @@ def test_src_ip_connection_count_extract():
 
     assert src_ip_connection_count_extract(packet_set, traffic_metrics_test) == ip_layer.src
     assert src_ip_connection_count_extract(packet_nset, traffic_metrics_test) is None
+
+
+def test_unique_dst_ports_extract():
+    traffic_metrics_test = {"unique_dst_ports": []}
+    ip_layer = IP(src="192.168.1.1")
+    tcp_layer = TCP(dport=80)
+    udp_layer = UDP(dport=80)
+    packet_tcp = ip_layer / tcp_layer
+    packet_udp = ip_layer / udp_layer
+
+    assert unique_dst_ports_extract(packet_tcp, traffic_metrics_test) == (ip_layer.src, tcp_layer.dport)
+    assert unique_dst_ports_extract(packet_udp, traffic_metrics_test) == (ip_layer.src, udp_layer.dport)
+    assert unique_dst_ports_extract(ip_layer, traffic_metrics_test) is None
+
+
+def test_unique_dst_ips_extract():
+    traffic_metrics_test = {"unique_dst_ips": []}
+    ip_layer = IP(src="192.168.1.1", dst="192.168.1.2")
+    tcp_layer = TCP(dport=80)
+    sample_packet = ip_layer / tcp_layer
+
+    assert unique_dst_ips_extract(sample_packet, traffic_metrics_test) == (ip_layer.src, ip_layer.dst)
+
