@@ -95,7 +95,9 @@ def test_tcp_interarrival_time_avg_extract():
     traffic_metrics_test = {"tcp_interarrival_time_avg": []}
     sample_packet = IP(dst="192.168.1.1") / TCP(dport=80)
 
-    assert isinstance(tcp_interarrival_time_avg_extract(sample_packet, traffic_metrics_test), float)
+    assert isinstance(
+        tcp_interarrival_time_avg_extract(sample_packet, traffic_metrics_test), float
+    )
 
 
 def test_src_ip_connection_count_extract():
@@ -106,7 +108,10 @@ def test_src_ip_connection_count_extract():
     packet_set = ip_layer / tcp_layer_set
     packet_nset = ip_layer / tcp_layer_nset
 
-    assert src_ip_connection_count_extract(packet_set, traffic_metrics_test) == ip_layer.src
+    assert (
+        src_ip_connection_count_extract(packet_set, traffic_metrics_test)
+        == ip_layer.src
+    )
     assert src_ip_connection_count_extract(packet_nset, traffic_metrics_test) is None
 
 
@@ -118,8 +123,14 @@ def test_unique_dst_ports_extract():
     packet_tcp = ip_layer / tcp_layer
     packet_udp = ip_layer / udp_layer
 
-    assert unique_dst_ports_extract(packet_tcp, traffic_metrics_test) == (ip_layer.src, tcp_layer.dport)
-    assert unique_dst_ports_extract(packet_udp, traffic_metrics_test) == (ip_layer.src, udp_layer.dport)
+    assert unique_dst_ports_extract(packet_tcp, traffic_metrics_test) == (
+        ip_layer.src,
+        tcp_layer.dport,
+    )
+    assert unique_dst_ports_extract(packet_udp, traffic_metrics_test) == (
+        ip_layer.src,
+        udp_layer.dport,
+    )
     assert unique_dst_ports_extract(ip_layer, traffic_metrics_test) is None
 
 
@@ -129,7 +140,10 @@ def test_unique_dst_ips_extract():
     tcp_layer = TCP(dport=80)
     sample_packet = ip_layer / tcp_layer
 
-    assert unique_dst_ips_extract(sample_packet, traffic_metrics_test) == (ip_layer.src, ip_layer.dst)
+    assert unique_dst_ips_extract(sample_packet, traffic_metrics_test) == (
+        ip_layer.src,
+        ip_layer.dst,
+    )
 
 
 def test_socket_dest_data_volume_extract():
@@ -143,10 +157,22 @@ def test_socket_dest_data_volume_extract():
     packet_tcp = packet_tcp_sraw / data_layer
     packet_udp = packet_udp_sraw / data_layer
 
-    assert socket_dest_data_volume_extract(packet_tcp_sraw, traffic_metrics_test) is None
-    assert socket_dest_data_volume_extract(packet_udp_sraw, traffic_metrics_test) is None
-    assert socket_dest_data_volume_extract(packet_tcp, traffic_metrics_test) == (ip_layer.dst, tcp_layer.dport, len(data_layer))
-    assert socket_dest_data_volume_extract(packet_udp, traffic_metrics_test) == (ip_layer.dst, tcp_layer.dport, len(data_layer))
+    assert (
+        socket_dest_data_volume_extract(packet_tcp_sraw, traffic_metrics_test) is None
+    )
+    assert (
+        socket_dest_data_volume_extract(packet_udp_sraw, traffic_metrics_test) is None
+    )
+    assert socket_dest_data_volume_extract(packet_tcp, traffic_metrics_test) == (
+        ip_layer.dst,
+        tcp_layer.dport,
+        len(data_layer),
+    )
+    assert socket_dest_data_volume_extract(packet_udp, traffic_metrics_test) == (
+        ip_layer.dst,
+        tcp_layer.dport,
+        len(data_layer),
+    )
     assert socket_dest_data_volume_extract(ip_layer, traffic_metrics_test) is None
 
 
