@@ -66,10 +66,14 @@ The tool is already dockerized and ready for immediate building and deployment u
 docker compose build
 ```
 
+This will build two images:
+- `cyshark`: the actual tool.
+- `attack_sim`: script to simulate attacks against the tool. Better explained later.
+
 2. Run the tool:
 
 ```bash
-docker compose up
+docker compose up cyshark
 ```
 
 In both scenarios, the tool relies on two directories that **must be present**:
@@ -165,10 +169,10 @@ sudo $(which python) src/attack_simulator.py <victim_ip> [options]
 
 #### Method 2: Docker Execution
 
-1. Build the attack simulator image:
+1. Build the attack simulator image, if not done during the docker setup of the [Getting started section](#cyshark):
 
 ```bash
-docker build -f attack_simulator.Dockerfile -t attack-simulator .
+docker build -f attack_simulator.Dockerfile -t attack_sim .
 ```
 
 2. Run the simulator:
@@ -177,7 +181,7 @@ docker build -f attack_simulator.Dockerfile -t attack-simulator .
 docker run --rm \
   --cap-add=NET_ADMIN \
   --network host \
-  attack-simulator \
+  attack_sim \
   <victim_ip> [options]
 ```
 

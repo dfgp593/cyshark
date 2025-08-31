@@ -18,7 +18,8 @@ from scapy.layers.inet6 import IPv6
 def test_extract_ip():
     from ipaddress import ip_address
 
-    sample_pack_ipv4 = IP(src="192.168.1.1", dst="192.168.1.1") / TCP(dport=9999)
+    ip_aux = "192.168.1.1"
+    sample_pack_ipv4 = IP(src=ip_aux, dst=ip_aux) / TCP(dport=9999)
     sample_pack_ipv6 = IPv6(src="::1", dst="::1") / TCP(dport=9999)
 
     src_ipv4 = get_ip(sample_pack_ipv4, "src")
@@ -62,19 +63,19 @@ def test_attack_marker_extract():
 
 
 def test_tcp_syn_count_extract():
-    traffic_metrics_test = {"tcp_syn_count": []}
+    tm_test = {"tcp_syn_count": []}
     ip_layer = IP(dst="192.168.1.1")
     tcp_layer_set = TCP(dport=80, flags="S")
     tcp_layer_nset = TCP(dport=80, flags="")
     packet_set = ip_layer / tcp_layer_set
     packet_nset = ip_layer / tcp_layer_nset
 
-    assert tcp_syn_count_extract(packet_set, traffic_metrics_test)
-    assert tcp_syn_count_extract(packet_nset, traffic_metrics_test) is None
+    assert tcp_syn_count_extract(packet_set, tm_test)
+    assert tcp_syn_count_extract(packet_nset, tm_test) is None
 
 
 def test_tcp_ack_ratio_extract():
-    traffic_metrics_test = {"tcp_ack_ratio": []}
+    tm_test = {"tcp_ack_ratio": []}
     ip_layer = IP(dst="192.168.1.1")
     tcp_layer_syn = TCP(dport=80, flags="S")
     tcp_layer_ack = TCP(dport=80, flags="A")
@@ -85,55 +86,67 @@ def test_tcp_ack_ratio_extract():
     packet_syn_ack = ip_layer / tcp_layer_syn_ack
     packet_nset = ip_layer / tcp_layer_nset
 
-    assert tcp_ack_ratio_extract(packet_syn, traffic_metrics_test) == 1
-    assert tcp_ack_ratio_extract(packet_ack, traffic_metrics_test) == 2
-    assert tcp_ack_ratio_extract(packet_syn_ack, traffic_metrics_test) == 0
-    assert tcp_ack_ratio_extract(packet_nset, traffic_metrics_test) == 3
+    assert tcp_ack_ratio_extract(packet_syn, tm_test) == 1
+    assert tcp_ack_ratio_extract(packet_ack, tm_test) == 2
+    assert tcp_ack_ratio_extract(packet_syn_ack, tm_test) == 0
+    assert tcp_ack_ratio_extract(packet_nset, tm_test) == 3
 
 
 def test_tcp_interarrival_time_avg_extract():
-    traffic_metrics_test = {"tcp_interarrival_time_avg": []}
+    tm_test = {"tcp_interarrival_time_avg": []}
     sample_packet = IP(dst="192.168.1.1") / TCP(dport=80)
 
-    assert isinstance(tcp_interarrival_time_avg_extract(sample_packet, traffic_metrics_test), float)
+    assert isinstance(
+        tcp_interarrival_time_avg_extract(sample_packet, tm_test),
+        float,
+    )
 
 
 def test_src_ip_connection_count_extract():
-    traffic_metrics_test = {"src_ip_connection_count": []}
+    tm_test = {"src_ip_connection_count": []}
     ip_layer = IP(src="192.168.1.1")
     tcp_layer_set = TCP(dport=80, flags="S")
     tcp_layer_nset = TCP(dport=80, flags="")
     packet_set = ip_layer / tcp_layer_set
     packet_nset = ip_layer / tcp_layer_nset
 
-    assert src_ip_connection_count_extract(packet_set, traffic_metrics_test) == ip_layer.src
-    assert src_ip_connection_count_extract(packet_nset, traffic_metrics_test) is None
+    assert src_ip_connection_count_extract(packet_set, tm_test) == ip_layer.src
+    assert src_ip_connection_count_extract(packet_nset, tm_test) is None
 
 
 def test_unique_dst_ports_extract():
-    traffic_metrics_test = {"unique_dst_ports": []}
+    tm_test = {"unique_dst_ports": []}
     ip_layer = IP(src="192.168.1.1")
     tcp_layer = TCP(dport=80)
     udp_layer = UDP(dport=80)
     packet_tcp = ip_layer / tcp_layer
     packet_udp = ip_layer / udp_layer
 
-    assert unique_dst_ports_extract(packet_tcp, traffic_metrics_test) == (ip_layer.src, tcp_layer.dport)
-    assert unique_dst_ports_extract(packet_udp, traffic_metrics_test) == (ip_layer.src, udp_layer.dport)
-    assert unique_dst_ports_extract(ip_layer, traffic_metrics_test) is None
+    assert unique_dst_ports_extract(packet_tcp, tm_test) == (
+        ip_layer.src,
+        tcp_layer.dport,
+    )
+    assert unique_dst_ports_extract(packet_udp, tm_test) == (
+        ip_layer.src,
+        udp_layer.dport,
+    )
+    assert unique_dst_ports_extract(ip_layer, tm_test) is None
 
 
 def test_unique_dst_ips_extract():
-    traffic_metrics_test = {"unique_dst_ips": []}
+    tm_test = {"unique_dst_ips": []}
     ip_layer = IP(src="192.168.1.1", dst="192.168.1.2")
     tcp_layer = TCP(dport=80)
     sample_packet = ip_layer / tcp_layer
 
-    assert unique_dst_ips_extract(sample_packet, traffic_metrics_test) == (ip_layer.src, ip_layer.dst)
+    assert unique_dst_ips_extract(sample_packet, tm_test) == (
+        ip_layer.src,
+        ip_layer.dst,
+    )
 
 
 def test_socket_dest_data_volume_extract():
-    traffic_metrics_test = {"socket_dest_data_volume": []}
+    tm_test = {"socket_dest_data_volume": []}
     ip_layer = IP(dst="192.168.1.1")
     tcp_layer = TCP(dport=80)
     udp_layer = UDP(dport=80)
@@ -143,27 +156,35 @@ def test_socket_dest_data_volume_extract():
     packet_tcp = packet_tcp_sraw / data_layer
     packet_udp = packet_udp_sraw / data_layer
 
-    assert socket_dest_data_volume_extract(packet_tcp_sraw, traffic_metrics_test) is None
-    assert socket_dest_data_volume_extract(packet_udp_sraw, traffic_metrics_test) is None
-    assert socket_dest_data_volume_extract(packet_tcp, traffic_metrics_test) == (ip_layer.dst, tcp_layer.dport, len(data_layer))
-    assert socket_dest_data_volume_extract(packet_udp, traffic_metrics_test) == (ip_layer.dst, tcp_layer.dport, len(data_layer))
-    assert socket_dest_data_volume_extract(ip_layer, traffic_metrics_test) is None
+    assert socket_dest_data_volume_extract(packet_tcp_sraw, tm_test) is None
+    assert socket_dest_data_volume_extract(packet_udp_sraw, tm_test) is None
+    assert socket_dest_data_volume_extract(packet_tcp, tm_test) == (
+        ip_layer.dst,
+        tcp_layer.dport,
+        len(data_layer),
+    )
+    assert socket_dest_data_volume_extract(packet_udp, tm_test) == (
+        ip_layer.dst,
+        tcp_layer.dport,
+        len(data_layer),
+    )
+    assert socket_dest_data_volume_extract(ip_layer, tm_test) is None
 
 
 def test_tcp_reset_count_extract():
-    traffic_metrics_test = {"tcp_reset_count": []}
+    tm_test = {"tcp_reset_count": []}
     ip_layer = IP(dst="192.168.1.1")
     tcp_layer_set = TCP(dport=80, flags="R")
     tcp_layer_nset = TCP(dport=80, flags="")
     packet_set = ip_layer / tcp_layer_set
     packet_nset = ip_layer / tcp_layer_nset
 
-    assert tcp_reset_count_extract(packet_set, traffic_metrics_test)
-    assert tcp_reset_count_extract(packet_nset, traffic_metrics_test) is None
+    assert tcp_reset_count_extract(packet_set, tm_test)
+    assert tcp_reset_count_extract(packet_nset, tm_test) is None
 
 
 def test_rej_rst_error_rate_extract():
-    traffic_metrics_test = {"rej_rst_error_rate": []}
+    tm_test = {"rej_rst_error_rate": []}
     ip_layer = IP(dst="192.168.1.1")
     tcp_layer_syn = TCP(dport=80, flags="S")
     tcp_layer_rst = TCP(dport=80, flags="R")
@@ -174,7 +195,7 @@ def test_rej_rst_error_rate_extract():
     packet_rej = ip_layer / tcp_layer_rej
     packet_nset = ip_layer / tcp_layer_nset
 
-    assert rej_rst_error_rate_extract(packet_syn, traffic_metrics_test) == False
-    assert rej_rst_error_rate_extract(packet_rst, traffic_metrics_test) == True
-    assert rej_rst_error_rate_extract(packet_rej, traffic_metrics_test) == True
-    assert rej_rst_error_rate_extract(packet_nset, traffic_metrics_test) is None
+    assert rej_rst_error_rate_extract(packet_syn, tm_test) is False
+    assert rej_rst_error_rate_extract(packet_rst, tm_test) is True
+    assert rej_rst_error_rate_extract(packet_rej, tm_test) is True
+    assert rej_rst_error_rate_extract(packet_nset, tm_test) is None
