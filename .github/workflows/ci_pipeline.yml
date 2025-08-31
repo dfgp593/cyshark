@@ -8,7 +8,7 @@ on:
 
 jobs:
   lint:
-    name: Run Linters
+    name: Linters
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -31,7 +31,7 @@ jobs:
         run: black src/ tests/ --check --diff --color
 
   tests:
-    name: Run Pytest
+    name: Unit Tests
     runs-on: ubuntu-latest
     needs: lint
     steps:
@@ -50,3 +50,14 @@ jobs:
 
       - name: Run pytest
         run: pytest tests/ --maxfail=1 --disable-warnings -q
+
+  docker-build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose build
