@@ -172,7 +172,7 @@ sudo $(which python) src/attack_simulator.py <victim_ip> [options]
 1. Build the attack simulator image, if not done during the docker setup of the [Getting started section](#cyshark):
 
 ```bash
-docker build -f attack_simulator.Dockerfile -t attack-simulator .
+docker build -f attack_simulator.Dockerfile -t attack_sim .
 ```
 
 2. Run the simulator:
@@ -181,7 +181,7 @@ docker build -f attack_simulator.Dockerfile -t attack-simulator .
 docker run --rm \
   --cap-add=NET_ADMIN \
   --network host \
-  attack-simulator \
+  attack_sim \
   <victim_ip> [options]
 ```
 
