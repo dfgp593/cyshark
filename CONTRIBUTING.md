@@ -36,8 +36,7 @@ git checkout -b feature/add-new-detector
 
 #### 5. Run Tests and Linters
 
-- Make sure all existing and new tests pass.
-- Check your code with a linter
+- Run the [local checks in the README](README.md#local-checks) before opening a PR.
 
 #### 6. Commit and Push
 
@@ -65,6 +64,14 @@ git push origin feature/add-new-detector
 - Follow [PEP 8](https://peps.python.org/pep-0008/) for Python code.
 - Use consistent naming and formatting.
 - Keep functions small and focused.
+
+### Contributing to CI
+
+- For changes to the CI workflow, explain which checks, triggers, or permissions
+  change and why.
+- Include the checks you ran locally and any relevant GitHub Actions run in
+  the pull request.
+- Update the README when a change affects local commands or CI behavior.
 
 ### Feature Suggestions
 

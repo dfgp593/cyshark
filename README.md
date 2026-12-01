@@ -83,6 +83,42 @@ In both scenarios, the tool relies on two directories that **must be present**:
 
 In particular, a valid config file must exist inside the `config/` directory for the tool to run properly. The next section explains the config file in detail. The `results/` directory will have the final dataset file as a `.csv` and a `.txt` file containing the start and end timestamps of the attacks ran against the main tool during its execution.
 
+## Development
+
+### Local checks
+
+From the repository root, activate the Python environment described above and
+install the development dependencies with `python -m pip install -r requirements.txt`.
+
+```bash
+flake8 src/ tests/ conftest.py --count
+black src/ tests/ conftest.py --check --diff
+python -m pytest tests/ -q
+```
+
+To run the tests with the same coverage threshold as CI, use:
+
+```bash
+python -m pytest tests/ -q --cov=src --cov=src/lib --cov-report=term-missing --cov-fail-under=50
+```
+
+To reproduce the CI security report, run `bandit -r src/ --exit-zero`.
+With Hadolint installed, run `hadolint Dockerfile attack_simulator.Dockerfile`
+to check both Dockerfiles.
+
+### Continuous integration
+
+The [CI workflow](.github/workflows/ci_pipeline.yml) runs on pull requests
+targeting `main` and pushes to `main` or `vuln_n_cache`. It runs Flake8, Black,
+Hadolint, and Bandit, then runs the unit tests with a 50% minimum coverage
+threshold across `src/`. Bandit findings appear in the job log and are
+informational.
+
+After the tests pass, CI builds both Docker images and scans them with Trivy.
+A high or critical vulnerability with an available fix fails the corresponding
+image job. CI caches Python dependencies and keeps a separate Docker build
+cache for each image.
+
 ## Configuration File
 
 The configuration file is an editable `config.json` file that defines all the input parameters required for the tool to function correctly. Below is a description of each supported configuration field:
