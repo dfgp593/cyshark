@@ -1,7 +1,8 @@
 FROM python:3.12-slim
 
 # Install utilities required by the attack simulator script
-# Follow the current security updates from the base image's Debian repositories.
+# Request libzstd1 explicitly to pick up the Debian fix for CVE-2026-124851.
+# Leave APT versions unpinned to allow newer Debian security updates.
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
     procps \
@@ -9,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     nmap \
     goldeneye \
     iputils-ping \
+    libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
