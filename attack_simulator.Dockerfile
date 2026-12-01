@@ -1,6 +1,8 @@
 FROM python:3.12-slim
 
 # Install utilities required by the attack simulator script
+# Follow the current security updates from the base image's Debian repositories.
+# hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
     procps \
     hping3 \
@@ -12,11 +14,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Copy requirements file for the application
-COPY requirements.txt /app/
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements-runtime.txt /app/
+RUN pip install --no-cache-dir -r requirements-runtime.txt
 
-# Copy basecode from src only
-RUN mkdir -p /app/src
-COPY src/attack_simulator.py /app/src
+COPY src/attack_simulator.py /app/src/
 
 ENTRYPOINT ["python", "src/attack_simulator.py"]

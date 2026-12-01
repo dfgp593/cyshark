@@ -1,5 +1,7 @@
 FROM python:3.12-slim
 
+# Follow the current security updates from the base image's Debian repositories.
+# hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tcpdump \
     libcap2-bin \
@@ -9,14 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Copy requirements file for the application
-COPY requirements.txt /app/
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy basecode from src only
-RUN mkdir -p /app/src /app/config /app/results
+COPY requirements-runtime.txt /app/
+RUN pip install --no-cache-dir -r requirements-runtime.txt \
+    && mkdir -p /app/src /app/config /app/results \
+    && setcap cap_net_raw,cap_net_admin+eip "$(readlink -f "$(command -v python3)")"
 COPY src/ /app/src/
-
-# Sniffing permissions
-RUN setcap cap_net_raw,cap_net_admin+eip "$(readlink -f "$(command -v python3)")"
 
 CMD ["python", "-u", "src/main.py"]
