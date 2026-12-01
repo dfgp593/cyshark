@@ -4,3 +4,4 @@ traffic_metrics.csv
 attacks_registry.txt
 .vscode
 .pytest_cache
+.coverage
