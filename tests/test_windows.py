@@ -1,7 +1,6 @@
 import pytest
 
-from lib.calculate import CALCULATION_FUNCTIONS
-from lib.config import CONFIG
+from lib import calculate, config
 
 
 @pytest.mark.parametrize(
@@ -41,11 +40,19 @@ from lib.config import CONFIG
         ("rej_rst_error_rate", [True], 0.0),
     ],
 )
-def test_window_metrics(metric, samples, expected, monkeypatch):
-    monkeypatch.setitem(CONFIG, "sniff_window_seconds", 2)
-    assert CALCULATION_FUNCTIONS[metric]({metric: samples}) == expected
+def test_calculate_window_metric(metric, samples, expected, monkeypatch):
+    monkeypatch.setitem(config.CONFIG, "sniff_window_seconds", 2)
+    traffic_metrics = {metric: samples}
+
+    result = calculate.CALCULATION_FUNCTIONS[metric](traffic_metrics)
+
+    assert result == expected
 
 
-@pytest.mark.parametrize("metric", CALCULATION_FUNCTIONS)
-def test_empty_window_metrics(metric):
-    assert CALCULATION_FUNCTIONS[metric]({metric: []}) == 0
+@pytest.mark.parametrize("metric", calculate.CALCULATION_FUNCTIONS)
+def test_calculate_empty_window_metric(metric):
+    traffic_metrics = {metric: []}
+
+    result = calculate.CALCULATION_FUNCTIONS[metric](traffic_metrics)
+
+    assert result == 0
